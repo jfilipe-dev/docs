@@ -1400,7 +1400,7 @@
             }
           },
           "404": {
-            "description": "Lead não encontrado.",
+            "description": "Lead não encontrado, ou a tag não existe neste projeto (`Tag {tagId} not found`).",
             "content": {
               "application/json": {
                 "schema": {

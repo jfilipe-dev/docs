@@ -313,11 +313,13 @@ curl -X POST "https://api.zatten.com/api/v1/leads/5511999998888/tag" \
 | Rota | Sucesso | Erros |
 |---|---|---|
 | `POST` | **201** `{ "message": "Tag added successfully", "changed": true }`; **200** `{ "message": "Lead already has tag …", "changed": false }` quando o lead já tinha a tag | 404 `Tag … not found` (tag de outro projeto ou id errado) |
-| `DELETE` | **200** `{ "message": "Tag removed successfully", "changed": true }`; **200** `{ "message": "Lead does not have tag …", "changed": false }` quando o lead não tinha a tag | 404 lead não encontrado |
+| `DELETE` | **200** `{ "message": "Tag removed successfully", "changed": true }`; **200** `{ "message": "Lead does not have tag …", "changed": false }` quando o lead não tinha a tag | 404 `Tag … not found` (tag de outro projeto ou id errado); 404 lead não encontrado |
 
 As duas rotas são **idempotentes**: repetir a chamada não dá erro. `changed: false` quer
 dizer "já estava como você queria" e nada mudou: não grava no histórico do lead nem
 dispara automação.
+Tag que **não existe** no projeto (id errado ou apagada) dá **404** nas duas rotas: não é
+"já estava assim", é configuração quebrada.
 
 **Mudou:** add/remove tag agora são idempotentes: o 409 virou 2xx com `changed:false`.
 
