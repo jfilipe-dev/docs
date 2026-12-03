@@ -38,13 +38,15 @@ genérico não tem tela: é só API.
 ### Disparo genérico: `POST /flows/trigger`
 
 Use para rodar os fluxos de um gatilho **disponível** para um lead, quando você
-quer avisar o evento por conta própria (por exemplo, para reprocessar). Mover o
-lead e pôr ou tirar tag pela API de leads **já disparam** os fluxos de Kanban e de
-tag: não chame `/flows/trigger` de novo para o mesmo evento, ou o fluxo roda duas
-vezes.
+quer avisar o evento por conta própria (por exemplo, para reprocessar). Pela API
+de leads, mover o lead, pôr ou tirar tag, mudar uma propriedade
+(`PATCH /leads/{numero}/properties` e `PUT /leads/{numero}`) e ligar ou desligar a
+IA (`POST /leads/{numero}/toggle-attendant-response`) **já disparam** os fluxos de
+Kanban, tag, Propriedade alterada e IA ligada/desligada: não chame `/flows/trigger`
+de novo para o mesmo evento, ou o fluxo roda duas vezes.
 
 <Warning>
-Os gatilhos **em breve** (Mensagem recebida, Propriedade alterada, Lead inativo por…)
+Os gatilhos **em breve** (Mensagem recebida e Lead inativo por…)
 estão indisponíveis hoje, **também pela API**. A rota
 aceita esses tipos, mas não existe fluxo ligado com eles para rodar: a resposta
 vem com `matched: 0`. Para receber eventos de outro sistema, prefira o
@@ -80,7 +82,9 @@ O que mandar em `trigger_event`:
 | `lead.message_received` | `message_text` (em breve: nenhum fluxo roda) |
 | `lead.column_changed` | `to_column_id`, e `from_column_id` se o fluxo filtra a origem |
 | `lead.tag_added`, `lead.tag_removed` | `tag_id` |
-| `lead.property_changed` | `property` (o **slug**), `value` (em breve: nenhum fluxo roda) |
+| `lead.property_changed` | `property` (o **slug**), `value` (o novo), `previous_value` (o anterior; ausente = vazio). Já dispara sozinho quando a propriedade muda |
+| `lead.ai_toggled` | `enabled` (`true` ligou, `false` desligou), `mode` (`on`, `off`, `pause`), `paused_until` (só em `pause`). Já dispara sozinho |
+| `lead.human_entered` | `channel` (`crm` ou `phone`). Já dispara sozinho; use só para reprocessar |
 | `lead.assignee_changed` | `department_id`, `user_email` ou `user_id` (os que se aplicam) |
 | `lead.conversation_closed` | — |
 | `lead.attendance_inactive`, `lead.lead_inactive` | — (roda o fluxo na hora, sem esperar o prazo e sem mexer na contagem de inatividade) |
@@ -197,11 +201,12 @@ do projeto. Ver [A API do dia a dia](/trabalhar-com-ia/api-do-dia-a-dia).
   nem foi importado em [Contatos](/produto/contatos) dá 404. Nada roda.
 - **Um fluxo antigo sem Path** responde a qualquer `/hooks/…` do projeto. Hoje o
   editor exige o Path; revise fluxos antigos.
-- **Gatilho em breve não roda pela API.** `lead.message_received`,
-  `lead.property_changed` e `lead.inactive` são aceitos, mas não há fluxo ligado
-  com eles: `matched` vem `0`.
-- **A API aceita `lead.ai_toggled`**, mas o editor não tem esse gatilho, então
-  não há fluxo para rodar.
+- **Gatilho em breve não roda pela API.** `lead.message_received` e `lead.inactive`
+  são aceitos, mas não há fluxo ligado com eles: `matched` vem `0`.
+- **Propriedade e IA pela API já disparam.** Depois de um `PATCH /properties` ou de
+  um `toggle-attendant-response`, não chame `/flows/trigger` para o mesmo evento:
+  o fluxo rodaria duas vezes. Gravar o mesmo valor, ou ligar uma IA já ligada, não
+  dispara.
 - **Nunca ponha a chave de API num front-end público.** Quem tem a chave lê e
   altera os leads do projeto.
 
@@ -211,9 +216,8 @@ do projeto. Ver [A API do dia a dia](/trabalhar-com-ia/api-do-dia-a-dia).
 <Accordion title="Meu sistema muda a tag pela API. Os fluxos de 'Tag adicionada' rodam?">
 Sim. `POST`/`DELETE /leads/{numero}/tag` e `PATCH /leads/{numero}/kanban` disparam
 os fluxos de tag e de Kanban sozinhos. Não chame `/flows/trigger` para o mesmo
-evento. Já mudar uma propriedade (`/properties`) ou ligar/desligar a IA não
-dispara fluxos, e os gatilhos dessas mudanças ainda não estão disponíveis (em
-breve).
+evento. Mudar uma propriedade (`/properties` ou `PUT /leads`) e ligar/desligar a
+IA também disparam, se o valor mudou de fato.
 </Accordion>
 <Accordion title="Qual usar: /flows/trigger ou /hooks?">
 `/hooks` quando você não controla o formato do corpo (o sistema de origem manda o
