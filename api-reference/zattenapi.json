@@ -1248,8 +1248,28 @@
           }
         },
         "responses": {
+          "200": {
+            "description": "O lead já tinha a tag; nada mudou (`changed: false`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Lead already has tag {tagId}"
+                    },
+                    "changed": {
+                      "type": "boolean",
+                      "description": "`true` quando a chamada mudou o lead; `false` quando já estava assim (nada mudou).",
+                      "example": false
+                    }
+                  }
+                }
+              }
+            }
+          },
           "201": {
-            "description": "Tag adicionada com sucesso.",
+            "description": "Tag adicionada com sucesso (`changed: true`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -1257,6 +1277,11 @@
                     "message": {
                       "type": "string",
                       "example": "Tag added successfully"
+                    },
+                    "changed": {
+                      "type": "boolean",
+                      "description": "`true` quando a chamada mudou o lead; `false` quando já estava assim (nada mudou).",
+                      "example": true
                     }
                   }
                 }
@@ -1289,21 +1314,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "O lead já possui esta tag.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "properties": {
-                    "error": {
-                      "type": "string",
-                      "example": "Lead already has tag {tagId}"
-                    }
-                  }
                 }
               }
             }
@@ -1350,7 +1360,7 @@
         },
         "responses": {
           "200": {
-            "description": "Tag removida com sucesso.",
+            "description": "Tag removida (`changed: true`), ou o lead não tinha a tag e nada mudou (`changed: false`, com a mensagem `Lead does not have tag {tagId}`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -1358,6 +1368,11 @@
                     "message": {
                       "type": "string",
                       "example": "Tag removed successfully"
+                    },
+                    "changed": {
+                      "type": "boolean",
+                      "description": "`true` quando a chamada mudou o lead; `false` quando já estava assim (nada mudou).",
+                      "example": true
                     }
                   }
                 }
@@ -1385,26 +1400,11 @@
             }
           },
           "404": {
-            "description": "Lead não encontrado.",
+            "description": "Lead não encontrado, ou a tag não existe neste projeto (`Tag {tagId} not found`).",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "O lead não possui esta tag.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "properties": {
-                    "error": {
-                      "type": "string",
-                      "example": "Lead does not have tag {tagId}"
-                    }
-                  }
                 }
               }
             }
