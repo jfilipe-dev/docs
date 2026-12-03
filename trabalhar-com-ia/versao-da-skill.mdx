@@ -37,6 +37,18 @@ No Claude Code, ligue a atualização automática do marketplace `zatten-os` em
 
 ## O que mudou
 
+### No MCP: editar fluxos (sem atualizar a skill)
+
+- O MCP passou a **editar fluxos do Trigger Flow** que já existem, não só criar e
+  ligar ou desligar. O `get_template` traz o `id` de cada fluxo; o
+  `update_template` altera o fluxo identificado por `id` **e** `name`, regravando
+  o desenho com as mesmas checagens do editor
+  ([referência do template](/trabalhar-com-ia/referencia-do-template#flows)).
+- Para alterar um fluxo existente, inclusive só ligar ou desligar, o `id` agora é
+  obrigatório. Sem ele, a escrita entende que é para criar e recusa um nome que já
+  existe.
+- A mudança é no servidor: a skill instalada continua valendo.
+
 ### 4.4.0
 
 - O gestor responde as variáveis do prompt: `instructions.variables_meta` diz, por

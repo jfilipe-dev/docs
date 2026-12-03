@@ -146,7 +146,7 @@ Se o nome não existir no projeto (nem no estado final desta escrita):
 | `follow_ups`, `integration_webhooks`, `inactivity_handovers` (colunas e tags de origem) | A referência é retirada da lista, com nota ("perdeu a coluna …") |
 | `conversions` (`column_name`) | A conversão não é criada nem alterada, com nota |
 | `inactivity_handovers` (`target_column_name`) | O transbordo não é criado nem alterado, com nota |
-| `flows` (dentro do grafo) | O fluxo não é criado, com nota |
+| `flows` (dentro do grafo) | O fluxo não é criado nem alterado, com nota |
 | `follow_ups` (`template_name`) | O follow-up entra sem template e guarda o nome; ele é vinculado quando um template com esse nome for sincronizado com a Meta |
 
 Uma coluna criada no mesmo envio já vale como referência: mande `columns` e
@@ -242,7 +242,11 @@ e é a releitura que vira o snapshot.
   só as skills que ele ainda não tem. Para mudar o texto de uma skill que o agente
   já tem, altere a tool dela no bloco `langchain`.
 - **Departamento novo nasce sem membros.** Membros são adicionados no painel.
-- **Fluxo existente:** só o estado muda pelo MCP. O desenho é do editor.
+- **Fluxo existente sem `id`:** recusado, com nota. Para editar, mande `id` e
+  `name` como vieram no `get_template`; sem `id`, a escrita entende que é para
+  criar, e um nome que já existe não é criado de novo.
+- **Mudar o desenho de um fluxo ligado sem perguntar.** Vale na hora para os
+  leads de verdade.
 
 ## Para saber mais
 

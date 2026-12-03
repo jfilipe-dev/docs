@@ -163,19 +163,23 @@ Os fluxos viajam no bloco `flows` do template do projeto. O que o MCP faz:
 - **Cria fluxo novo**, desligado se `status` não vier. Referências a coluna, tag e
   departamento vão por **nome**; propriedade vai por slug e template da Meta por
   nome. Se alguma não existir no projeto, o fluxo não é criado, com nota.
-- **Não reescreve o grafo de um fluxo que já existe** (mesmo nome). Só muda o
-  `status` (ligar e desligar). Para redesenhar, use o editor.
+- **Edita um fluxo que já existe**, identificado por `id` e `name` como vieram no
+  `get_template`. O grafo é regravado inteiro, com as mesmas checagens do
+  **Salvar** do editor; se alguma falhar, nada muda e o motivo vem nas `notes`.
+  Só `id`, `name` e `status` liga ou desliga sem mexer no desenho. O nome não
+  muda pelo MCP.
 - O usuário responsável (em "Definir responsável" e nos filtros) não viaja: é uma
-  pessoa, não configuração.
+  pessoa, não configuração. Ao editar, ele é mantido nos nós que conservam o `id`.
 - Fluxo sem gatilho não é criado. Dois fluxos com o mesmo caminho de webhook de
   entrada também não.
 
 Detalhes do bloco em [Referência do template](/trabalhar-com-ia/referencia-do-template#flows).
 
 <Warning>
-O MCP não roda a validação do editor (ciclos, saídas duplicadas, campos
-obrigatórios). Depois de criar um fluxo pelo MCP, abra-o no editor, clique em
-**Salvar** e só então ligue.
+Na **criação**, o MCP não roda a validação do editor (ciclos, saídas duplicadas,
+campos obrigatórios). Depois de criar um fluxo pelo MCP, abra-o no editor, clique
+em **Salvar** e só então ligue. Na **edição** de um fluxo existente, a validação
+roda e recusa o grafo com erro.
 </Warning>
 
 ## Armadilhas
