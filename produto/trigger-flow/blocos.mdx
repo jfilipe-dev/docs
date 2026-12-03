@@ -1,22 +1,22 @@
 ---
 title: "Trigger Flow: catálogo de blocos"
 description: "Veja o que faz cada bloco do Trigger Flow: os gatilhos, a condição e as ações, com seus campos."
-keywords: ["Trigger Flow", "blocos", "gatilhos", "condição", "ações", "operadores", "inatividade", "aguardar", "agendar template"]
+keywords: ["Trigger Flow", "blocos", "gatilhos", "condição", "ações", "operadores", "inatividade", "aguardar", "agendar template", "humano entrou no chat", "IA ligada/desligada", "propriedade alterada", "gerar resposta com IA"]
 ---
 
 <Visibility for="agents">
-**Quando ler esta página:** quando precisar saber o que cada bloco do Trigger Flow faz e quais campos tem: os 13 gatilhos (10 disponíveis e 3 em breve), de onde vem cada um (inclusive quando o Novo lead criado dispara e quando não dispara, e o que conta nos gatilhos de inatividade), a condição com todos os campos e operadores, e as 18 ações (inclusive Aguardar e Agendar template).
+**Quando ler esta página:** quando precisar saber o que cada bloco do Trigger Flow faz e quais campos tem: os 15 gatilhos (13 disponíveis e 2 em breve), de onde vem cada um (inclusive quando o Novo lead criado dispara, o que conta nos gatilhos de inatividade, quando Humano entrou no chat, IA ligada/desligada e Propriedade alterada disparam, e os operadores por tipo de propriedade), a condição com todos os campos e operadores, e as 19 ações (inclusive Aguardar, Agendar template e Gerar resposta com IA).
 </Visibility>
 
-O Trigger Flow tem **13 gatilhos** (10 disponíveis hoje e 3 em breve), **1 bloco
-de condição** e **18 ações**. Esta
+O Trigger Flow tem **15 gatilhos** (13 disponíveis hoje e 2 em breve), **1 bloco
+de condição** e **19 ações**. Esta
 página lista cada um, com os campos e o que faz de verdade. Os conceitos (editor,
 variáveis, ligar e desligar) estão em
 [Trigger Flow: conceitos](/produto/trigger-flow/conceitos).
 
 ## De onde vem cada gatilho?
 
-Comece por aqui. Um gatilho só roda se algo o disparar. **Três gatilhos estão
+Comece por aqui. Um gatilho só roda se algo o disparar. **Dois gatilhos estão
 indisponíveis hoje (em breve):** aparecem no editor, mas não dá para usá-los num
 fluxo, nem pela API.
 
@@ -30,9 +30,11 @@ fluxo, nem pela API.
 | Inatividade de atendimento | **Sim** | O lead mandou mensagem e ninguém respondeu dentro do tempo definido. Ver [o que conta](#inatividade-o-que-conta) |
 | Inatividade do lead | **Sim** | Uma mensagem foi enviada ao lead e ele não respondeu dentro do tempo definido. Ver [o que conta](#inatividade-o-que-conta) |
 | Conversa encerrada | **Sim** | Encerrar atendimento pelo painel, pela API ou pela ação "Encerrar atendimento" de outro fluxo |
+| Humano entrou no chat | **Sim** | A primeira mensagem de uma pessoa da equipe (pelo CRM ou pelo celular) depois que a IA falou. Ver [quando dispara](#humano-entrou-no-chat-quando-dispara) |
+| IA ligada/desligada | **Sim** | Ligar, desligar ou pausar a IA do lead pelo CRM, pela API, pela IA (transbordo e "desligar atendimento"), pela ação "Ligar, desligar ou pausar a IA" de outro fluxo e ao encerrar o atendimento (religa). Ver [quando dispara](#ia-ligada-ou-desligada-quando-dispara) |
+| Propriedade alterada | **Sim** | O valor da propriedade muda de fato: edição no CRM, ação "Atualizar propriedade" de outro fluxo, API e a IA. Ver [quando dispara](#propriedade-alterada-quando-dispara-e-como-comparar) |
 | Webhook recebido | **Sim** | Chamada externa na URL do fluxo (`/hooks/<caminho>`) |
 | **Mensagem recebida** | **Não, em breve** | — |
-| **Propriedade alterada** | **Não, em breve** | — |
 | **Lead inativo por…** | **Não, em breve** | — |
 
 <Warning>
@@ -41,8 +43,8 @@ e `/tag`) e **dentro de um fluxo** também dispara os fluxos de Kanban e de tag.
 fluxo que move o lead ou aplica uma tag pode, então, iniciar outro fluxo. Evite
 laços: não monte um fluxo de "Tag adicionada" que aplica a mesma tag, nem dois
 fluxos de Kanban que movem o lead um para a coluna do outro. Mudar propriedade e
-ligar/desligar a IA pela API não disparam fluxos. Ver
-[Disparar pela API](/produto/trigger-flow/api).
+ligar/desligar a IA também disparam fluxos, por qualquer caminho, menos as **ações em
+massa** do CRM. Ver [Disparar pela API](/produto/trigger-flow/api).
 </Warning>
 
 ### Novo lead criado: quando dispara
@@ -107,6 +109,85 @@ disparam se nada acontecer do outro lado até o fim do prazo.
 - `POST /flows/trigger` com esses gatilhos roda o fluxo na hora e não mexe na contagem.
 </Visibility>
 
+### Humano entrou no chat: quando dispara
+
+Roda na **primeira** mensagem de uma pessoa da equipe **depois que a IA falou** com o
+lead. As mensagens seguintes da equipe não disparam de novo. Volta a disparar quando
+a IA atua de novo: quando ela responde o lead outra vez, ou quando a IA é religada.
+
+| O que aconteceu | Dispara? |
+|---|---|
+| A IA respondeu e, depois, alguém mandou texto ou mídia pelo CRM | **Sim**, uma vez. `{{trigger.channel}}` = `crm` e `{{trigger.user.*}}` traz quem enviou |
+| A IA respondeu e, depois, alguém respondeu pelo celular (coexistência ou conexão não oficial) | **Sim**, uma vez. `{{trigger.channel}}` = `phone`, sem usuário |
+| A segunda e a terceira mensagem da equipe na sequência | **Não** |
+| A IA nunca falou nessa conversa | **Não** |
+| Template (CRM, API ou campanha), mensagem de fluxo, automações nativas e mensagens pela chave de API | **Não**: não contam como "humano entrou" |
+
+O filtro **Canal** escolhe CRM, Celular ou qualquer um. Encerrar o atendimento
+recomeça a contagem: a próxima entrada só conta depois que a IA falar de novo.
+
+<Visibility for="agents">
+- Quem marca "humano": os envios do CRM (texto, imagem, áudio, vídeo, arquivo; origem CRM, fora de fluxo) e o eco do celular (Meta e Zapster). Quem marca "IA": a resposta do agente. Template, fluxo, automações nativas e chave de API não marcam nada.
+- O estado da conversa (`ai` ou `human`) fica 31 dias; duas mensagens humanas ao mesmo tempo geram uma execução só.
+- `user` só vem com `channel = crm` e envio por usuário do painel (a chave mestra no painel conta como CRM sem usuário).
+</Visibility>
+
+### IA ligada ou desligada: quando dispara
+
+O filtro **Quando a IA** é obrigatório: **Ligou** ou **Desligou**. Não existe "os
+dois": monte dois fluxos. **Pausar conta como desligar.**
+
+| O que aconteceu | Dispara? |
+|---|---|
+| Switch da IA no CRM | **Sim** |
+| Ação "Ligar, desligar ou pausar a IA" de outro fluxo | **Sim** |
+| `POST /leads/{numero}/toggle-attendant-response` (API) | **Sim** |
+| A IA pediu transbordo ou desligou o próprio atendimento | **Sim**, Desligou |
+| Encerrar atendimento com a IA desligada ou pausada | **Sim**, Ligou (encerrar religa a IA) |
+| A pausa venceu sozinha no relógio | **Não** |
+| Pausa automática quando a equipe responde, e coluna que desliga a IA | **Não** (para a equipe entrando, use **Humano entrou no chat**) |
+| Ligar uma IA já ligada, estender uma pausa, ou trocar pausa por desligar | **Não**: não houve troca de ligada para desligada |
+| Ligar/desligar em massa no CRM, importação e lead de teste | **Não** |
+
+<Visibility for="agents">
+- `trigger.enabled` (`true`/`false`), `trigger.mode` (`on`, `off`, `pause`), `trigger.paused_until` (ISO, só em `pause`), `trigger.actor.origin` (`CRM`, `API`, `AI_AGENT`, `SYSTEM`), `trigger.actor.user_id` (no CRM).
+- Transição: `on → off|pausada` = desligou; `off|pausada → on` = ligou; o resto não dispara.
+- Um fluxo "Desligou" que liga a IA e um fluxo "Ligou" que desliga param no segundo nível (limite de fluxos em cadeia).
+</Visibility>
+
+### Propriedade alterada: quando dispara e como comparar
+
+Roda quando o valor da propriedade escolhida **muda de fato**. Gravar o mesmo valor
+não dispara. Criar o valor (vazio → valor) e apagar (valor → vazio) contam. O
+gatilho traz o valor **novo** e o **anterior**.
+
+| Como a propriedade mudou | Dispara? |
+|---|---|
+| Edição no CRM (no lead e na lista de contatos), inclusive remover a propriedade | **Sim**, uma vez por propriedade que mudou |
+| Ação "Atualizar propriedade" de outro fluxo | **Sim** |
+| [`PATCH /leads/{numero}/properties`](/api/leads) e [`PUT /leads/{numero}`](/api/leads) | **Sim** |
+| A IA gravou a propriedade | **Sim** |
+| Edição em massa no CRM, importação, renomear ou apagar uma opção da lista, encerrar o atendimento (propriedades da conversa) e junção de leads duplicados | **Não** |
+
+O filtro **Novo valor** é opcional: vazio = qualquer mudança. Quando preenchido, o
+jeito de comparar depende do tipo da propriedade:
+
+| Tipo da propriedade | Como escolher o valor | Compara |
+|---|---|---|
+| Lista (com ou sem número) | Uma das opções | Igual à opção |
+| Número (inclusive moeda) | **Maior que**, **Menor que** ou **Igual a** + o número (com máscara de R$ em moeda) | Como número: `1500` é igual a `1500,00`. Valor novo que não é número não casa |
+| Texto | **contém** + o trecho | Sem diferenciar maiúsculas; acento conta |
+
+Trocar a propriedade no bloco limpa o valor. Um fluxo antigo, com só o valor, segue
+comparando "igual ao texto".
+
+<Visibility for="agents">
+- `config`: `property` (slug, obrigatório), `value` (opcional), `value_operator`: `eq` (lista, texto exato, e o padrão de configs antigas), `num_eq`, `gt`, `lt` (NUMBER, comparação numérica do valor NOVO), `contains` (TEXT). Não há filtro pelo valor antigo.
+- Publica `trigger.property.slug`, `trigger.property.name`, `trigger.property.value`, `trigger.property.previous_value` (`""` quando não havia) e `trigger.actor.origin` (`CRM`, `API`, `AI_AGENT`).
+- `PUT /leads` que só troca a opção vinculada sem mudar o texto não dispara.
+- Um fluxo "Propriedade alterada" que atualiza a mesma propriedade para no segundo nível.
+</Visibility>
+
 ## Gatilhos
 
 Filtro vazio vale para qualquer valor. Quando há mais de um filtro, todos precisam
@@ -121,9 +202,11 @@ desenhados, mas não podem ser usados hoje.
 | **Movido no Kanban** | **Da coluna**, **Para a coluna** (qualquer, se vazio) | Roda quando o lead muda de coluna. Publica a coluna de destino. |
 | **Tag adicionada** | **Tag** (qualquer, se vazio) | Roda quando a tag é aplicada ao lead. |
 | **Tag removida** | **Tag** (qualquer, se vazio) | Roda quando a tag é retirada. |
-| **Propriedade alterada** | **Propriedade** (obrigatório), **Novo valor** (qualquer, se vazio) | **Em breve.** Pensado para rodar quando a propriedade muda para o valor (valor exato). |
+| **Propriedade alterada** | **Propriedade** (obrigatório), **Novo valor** (opcional; o jeito de comparar depende do tipo) | Roda quando o valor muda de fato. Publica o valor novo e o anterior. Ver [como comparar](#propriedade-alterada-quando-dispara-e-como-comparar). |
 | **Responsável alterado** | **Departamento**, **Usuário** (qualquer, se vazio), **Disparar também quando o responsável é definido na entrada do lead** (Sim ou Não; padrão Não) | Roda quando o lead muda de fato de departamento ou de responsável. Escolher o mesmo responsável de novo não dispara. Com **Sim**, roda também quando o rodízio define o responsável de um lead que acabou de entrar; nesse caso `{{trigger.assignment_source}}` vale `entry`. |
 | **Conversa encerrada** | — | Roda quando o atendimento é encerrado. Publica o id da conversa encerrada. |
+| **Humano entrou no chat** | **Canal** (CRM, Celular; qualquer, se vazio) | Roda na primeira mensagem da equipe depois que a IA falou. Publica o canal, a mensagem e quem enviou (no CRM). |
+| **IA ligada/desligada** | **Quando a IA** (obrigatório: Ligou ou Desligou) | Roda quando a IA do lead é ligada ou desligada; pausar conta como desligar. Publica o modo, até quando pausou e quem fez. |
 | **Inatividade de atendimento** | **Tempo** (≥ 1), **Unidade** (minutos, horas, dias; padrão 1 hora). Máximo de 30 dias | Roda quando o lead mandou mensagem e ninguém respondeu no prazo. Card: "Sem resposta ao lead há 2h". |
 | **Inatividade do lead** | **Tempo** (≥ 1), **Unidade** (minutos, horas, dias; padrão 1 hora). Máximo de 30 dias | Roda quando uma mensagem foi enviada ao lead e ele não respondeu no prazo. Card: "Lead sem responder há 1d". |
 | **Lead inativo por…** | **Tempo sem interação** (≥ 1), **Unidade** (minutos, horas, dias; padrão 1 hora) | **Em breve.** Pensado para leads parados. |
@@ -137,9 +220,11 @@ desenhados, mas não podem ser usados hoje.
 | `lead.message_received` (em breve) | `contains` (string, `""` = qualquer) | `trigger.message.text` |
 | `lead.column_changed` | `from_column_id`, `to_column_id` (`""` = qualquer) | `trigger.column.id`, `trigger.column.name` |
 | `lead.tag_added`, `lead.tag_removed` | `tag_id` (`""` = qualquer) | `trigger.tag.id`, `trigger.tag.name` |
-| `lead.property_changed` (em breve) | `property` (slug, obrigatório), `value` (`""` = qualquer) | `trigger.property.slug`, `trigger.property.value` |
+| `lead.property_changed` | `property` (slug, obrigatório), `value` (`""` = qualquer), `value_operator` (`eq`, `num_eq`, `gt`, `lt`, `contains`; ausente = `eq`) | `trigger.property.slug`, `trigger.property.name`, `trigger.property.value`, `trigger.property.previous_value`, `trigger.actor.origin` |
 | `lead.assignee_changed` | `department_id`, `user_email` (`""` = qualquer; e-mail sem diferença de caixa), `include_entry_assignment` (`'true'`/`'false'`, ausente = `'false'`) | `trigger.assignee.*`, `trigger.previous_assignee.*` (ausente na entrada), `trigger.actor.user_id`, `trigger.actor.origin` (`CRM`, `API`, `AI_AGENT`, `SYSTEM`), `trigger.assignment_source` (`entry` só na atribuição da entrada) |
 | `lead.conversation_closed` | — | `trigger.thread.id` |
+| `lead.human_entered` | `channel` (`crm`, `phone`; `""` = qualquer) | `trigger.channel`, `trigger.message.id`, `trigger.message.type`, `trigger.user.id`, `trigger.user.email`, `trigger.user.name` (os de `user` só no CRM) |
+| `lead.ai_toggled` | `enabled` (`'true'` ligou, `'false'` desligou; obrigatório) | `trigger.enabled`, `trigger.mode`, `trigger.paused_until`, `trigger.actor.origin`, `trigger.actor.user_id` |
 | `lead.attendance_inactive`, `lead.lead_inactive` | `delay` (inteiro ≥ 1), `delay_unit` (`MINUTES`, `HOURS`, `DAYS`); total ≤ 30 dias | `trigger.inactivity.started_at` (ISO-8601, início da contagem), `trigger.inactivity.minutes` (prazo em minutos) |
 | `lead.inactive` (em breve) | `delay` (número ≥ 1), `delay_unit` (`MINUTES`, `HOURS`, `DAYS`) | — |
 | `webhook.inbound` | `path` (`^[a-z0-9]+(-[a-z0-9]+)*$`), `body_fields` (lista de caminhos com ponto) | `trigger.body`, `trigger.body.<campo>`, `trigger.path` |
@@ -224,10 +309,10 @@ Operadores: `contains`, `not_contains`, `is`, `is_not`, `starts_with`, `is_empty
 |---|---|---|
 | **Adicionar tag** | **Tag** | Aplica a tag ao lead. |
 | **Remover tag** | **Tag** | Retira a tag do lead. |
-| **Atualizar propriedade** | **Propriedade**, **Valor** (aceita variáveis) | Grava o valor na propriedade. |
+| **Atualizar propriedade** | **Propriedade**, **Valor** (aceita variáveis) | Grava o valor na propriedade. Se o valor mudou, dispara os fluxos de "Propriedade alterada". |
 | **Atualizar anotação** | **Anotação** (aceita variáveis), **Substituir a anotação anterior** | Desligado, acrescenta o texto à anotação; ligado, substitui. |
 | **Definir responsável** | **Departamento** (obrigatório), **Usuário** (opcional, filtrado pelo departamento) | Atribui o lead. Sem usuário, a Zatten escolhe pelo **rodízio** do departamento, **pulando o responsável atual** (se só ele for elegível, mantém). Dispara os fluxos de "Responsável alterado". |
-| **Ligar, desligar ou pausar a IA** | **O que fazer** (ligar, desligar, pausar), **Pausar por** (1 a 10.080 minutos, só ao pausar) | Desligar vale até alguém religar. Pausar não religa uma IA desligada; numa IA já pausada, só estende (nunca encurta). A IA volta sozinha no fim. Usa a mesma rota da API (`pause_minutes`). |
+| **Ligar, desligar ou pausar a IA** | **O que fazer** (ligar, desligar, pausar), **Pausar por** (1 a 10.080 minutos, só ao pausar) | Desligar vale até alguém religar. Pausar não religa uma IA desligada; numa IA já pausada, só estende (nunca encurta). A IA volta sozinha no fim. Usa a mesma rota da API (`pause_minutes`). Se a IA mudou de ligada para desligada (ou o contrário), dispara os fluxos de "IA ligada/desligada". |
 | **Notificar responsável** | **Título** (até 100 caracteres; vazio = nome do lead), **Mensagem** (até 500; vazio = texto padrão) | Envia push ao responsável **atual** do lead. Sem responsável, não envia e a execução segue. |
 | **Encerrar atendimento** | — | Encerra o atendimento, como [Encerrar atendimento](/produto/encerrar-atendimento): fecha a conversa, zera o contexto da IA e religa a IA. A conversa nova só nasce na próxima mensagem. Dispara os fluxos de "Conversa encerrada". |
 
@@ -243,6 +328,7 @@ Operadores: `contains`, `not_contains`, `is`, `is_not`, `starts_with`, `is_empty
 |---|---|---|
 | **Enviar texto** | **Mensagem** (aceita variáveis) | Envia texto livre no WhatsApp. Na conexão oficial, só dentro da janela de 24h. |
 | **Enviar template** | **Template** | Envia um template aprovado da Meta. As variáveis do template são preenchidas com os dados do lead, como num envio pela API. Funciona fora da janela. |
+| **Gerar resposta com IA** | **Pedido para a IA** (aceita variáveis; até 8.000 caracteres), **Incluir o histórico da conversa** (padrão Não), **Mensagens do histórico** (1 a 50; padrão 20; só com histórico), **Usar a persona do agente** (padrão Sim) | Gera um texto com o agente **LangChain** do projeto, sem ferramentas e **sem enviar nada**. O texto fica em **Texto gerado** (`{{node.<id>.response.body.text}}`) para os blocos seguintes. Detalhes logo abaixo da tabela. |
 | **Agendar template** | **Template** (o mesmo seletor do Enviar template), **Daqui quanto tempo** e **Unidade** (minutos, horas, dias; padrão 1 dia), **Horário (Brasília)** (só em dias; padrão 09:00) | Agenda o template. Em minutos ou horas, sai daqui a esse tempo. Em dias, sai no dia (hoje + N) no horário de Brasília; com 0 dias e o horário já passado, vai para amanhã. Aparece nas **mensagens agendadas** do lead e pode ser cancelado lá. |
 | **Enviar imagem** | **Imagem** (URL, upload ou variável), **Legenda** | Até 5 MB. |
 | **Enviar arquivo** | **Arquivo**, **Nome do arquivo** | Até 50 MB. |
@@ -268,6 +354,22 @@ enviadas pelo agente (ícone do robô).
   cancelada não desfaz o agendamento. Para desfazer, cancele nas mensagens
   agendadas do lead.
 - Template não inicia nem zera os gatilhos de inatividade.
+
+**Gerar resposta com IA**, em detalhe:
+
+- **Só para agente LangChain.** Em outro motor, o bloco aparece desabilitado no
+  editor ("Disponível só para agentes LangChain"), e uma execução com ele falha.
+- **Não envia nada.** Para mandar o texto, use **Enviar texto** no passo seguinte com
+  a variável **Texto gerado**.
+- Usa o modelo e a chave do agente, **sem ferramentas** (não chama API, agenda nem
+  integrações) e não grava nada na conversa nem na memória do agente.
+- **Usar a persona do agente** desligado troca o prompt do agente por uma instrução
+  neutra ("textos curtos e claros, seguindo o pedido"). Ligado, a IA escreve com a
+  persona e as regras do agente.
+- Com histórico, a IA lê as últimas mensagens da conversa atual (até 50).
+- Se a IA não devolver texto, a execução segue com o texto vazio: teste numa
+  condição antes de enviar.
+- Leva até 90 segundos; passou disso, a execução falha.
 
 ### Lógica
 
@@ -314,6 +416,7 @@ Cuidados da Requisição HTTP:
 | `message.send_template` | `template_name` |
 | `message.schedule_template` | `template_name`, `delay` (inteiro; `MINUTES`/`HOURS` ≥ 1, `DAYS` ≥ 0; até 365 dias equivalentes), `delay_unit` (`MINUTES`, `HOURS`, `DAYS`), `time` (`HH:mm`, obrigatório e usado só com `DAYS`; fuso `America/Sao_Paulo`) |
 | `logic.wait` | `delay` (inteiro ≥ 1), `delay_unit` (`MINUTES`, `HOURS`, `DAYS`); total ≤ 30 dias. Sem chamada de API: a execução fica `waiting` com `resume_at` |
+| `ai.generate_text` | `prompt` (1–8000 depois das variáveis), `include_history` (boolean, padrão `false`), `history_limit` (1–50, padrão 20, só com histórico), `use_persona` (boolean, padrão `true`). Saída: `node.<id>.response.body.text`, `.empty`, `.input_tokens`, `.output_tokens`. Agente não LangChain = 422 e a execução falha |
 | `message.send_image`, `message.send_video` | `file_url`, `caption` |
 | `message.send_file`, `message.send_audio` | `file_url`, `filename` |
 | `http.request` | `method`, `url`, `headers` (`[{key, value}]`), `body` (string JSON), `timeout` (segundos, 1–120, padrão 30), `response_fields` (lista de caminhos) |
@@ -329,7 +432,10 @@ ou `"false"`.
 Os blocos viajam dentro de `flows[].nodes` com os mesmos `type` e campos desta
 página. Na exportação, ids de coluna, tag e departamento viram **nomes**; na
 criação, nomes viram ids. Propriedade vai por slug e template por nome. O usuário
-(`user_email`) não viaja. Regras completas em
+(`user_email`) não viaja. Criar e editar passam pelas mesmas travas do editor
+(campo obrigatório vazio, valor inválido): o motivo volta em `notes` e o fluxo não é
+gravado. Um fluxo com **Gerar resposta com IA** num projeto que não é LangChain é
+gravado, com um aviso em `notes`. Regras completas em
 [Trigger Flow: conceitos](/produto/trigger-flow/conceitos#pelo-mcp).
 
 ## Armadilhas
@@ -347,9 +453,8 @@ criação, nomes viram ids. Propriedade vai por slug e template por nome. O usu�
 - **Mensagem enviada por um fluxo de "Conversa encerrada" não reabre a conversa:**
   fica gravada na conversa encerrada. Se o lead já respondeu e abriu outra, vai
   para a nova.
-- **Gatilho "em breve" não roda.** Mensagem recebida, Propriedade alterada e Lead
-  inativo por… não podem ser usados hoje, nem pela API. Monte o fluxo com um dos 10
-  gatilhos disponíveis. Para lead parado, use **Inatividade do lead** ou
+- **Gatilho "em breve" não roda.** Mensagem recebida e Lead inativo por… não podem
+  ser usados hoje, nem pela API. Monte o fluxo com um dos 13 gatilhos disponíveis. Para lead parado, use **Inatividade do lead** ou
   **Inatividade de atendimento**.
 - **Novo lead criado e Primeira mensagem no mesmo fluxo de boas-vindas.** Um contato
   novo que manda mensagem dispara os dois, sem ordem garantida entre as execuções.
@@ -357,6 +462,14 @@ criação, nomes viram ids. Propriedade vai por slug e template por nome. O usu�
 - **Lead importado nunca recebe "Novo lead criado".** Nem depois, quando ele mandar
   mensagem: ele já existe. Ações em massa no CRM também não disparam fluxos; para
   reagir a leads importados, use **Primeira mensagem do lead**.
+- **"Gerar resposta com IA" não envia.** Sem um **Enviar texto** depois, o texto
+  gerado não chega ao lead.
+- **IA ligada/desligada não pega a pausa automática.** Quando a equipe responde e a
+  IA pausa sozinha, o gatilho não roda. Para reagir à equipe entrando, use **Humano
+  entrou no chat**.
+- **Propriedade de número com "Igual a" compara como número.** Um fluxo antigo, sem
+  o operador, compara o texto exato (`1500` é diferente de `1500.00`). O editor
+  mostra "Igual a"; salve o fluxo de novo para ele passar a comparar como número.
 - **"Notificar responsável" com `{{trigger.message.text}}`** envia um push por
   mensagem do lead, sem limite. Filtre com uma condição antes.
 - **`{{trigger.message.text}}` é texto do lead.** Na URL de uma Requisição HTTP ele
@@ -390,6 +503,15 @@ Use **Agendar template**, com a unidade em dias e o horário. O agendamento apar
 nas mensagens agendadas do lead. Para esperar e depois fazer outras ações (não só
 enviar), use **Aguardar** antes delas.
 </Accordion>
+<Accordion title="Por que o 'Humano entrou no chat' não rodou?">
+Ele só roda na primeira mensagem da equipe **depois que a IA falou**. Se a IA ainda
+não tinha respondido nessa conversa, ou se a equipe já tinha entrado antes, não roda.
+Template e mensagem de fluxo não contam como entrada.
+</Accordion>
+<Accordion title="Como mando ao lead o texto que a IA gerou?">
+Depois do **Gerar resposta com IA**, ponha um **Enviar texto** e escolha a variável
+**Texto gerado** no seletor de variáveis.
+</Accordion>
 <Accordion title="Posso enviar um template com variáveis?">
 Sim. O bloco escolhe só o template; as variáveis são preenchidas com os dados do
 lead. Ver [Templates do WhatsApp](/produto/templates-whatsapp).
@@ -403,4 +525,4 @@ lead. Ver [Templates do WhatsApp](/produto/templates-whatsapp).
 - [Trigger Flow: execuções e depuração](/produto/trigger-flow/execucoes)
 - [Departamentos e distribuição](/produto/departamentos)
 - [Janela de 24h](/comecar/janela-de-24h)
-- Termos para buscar: "gatilho", "condição", "contém algum dos termos", "Requisição HTTP", "rodízio", "inatividade", "Aguardar", "Agendar template".
+- Termos para buscar: "gatilho", "condição", "contém algum dos termos", "Requisição HTTP", "rodízio", "inatividade", "Aguardar", "Agendar template", "Humano entrou no chat", "IA ligada/desligada", "Propriedade alterada", "Gerar resposta com IA", "Texto gerado".

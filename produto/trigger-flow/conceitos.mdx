@@ -16,8 +16,8 @@ não bastam: reagir a uma tag, avisar o responsável, integrar com o sistema do
 cliente final.
 
 <Note>
-Nem todo gatilho está disponível. Três aparecem como **em breve** (Mensagem
-recebida, Propriedade alterada e Lead inativo por…) e hoje não podem
+Nem todo gatilho está disponível. Dois aparecem como **em breve** (Mensagem
+recebida e Lead inativo por…) e hoje não podem
 ser usados, nem pela API. A lista de quem dispara cada gatilho está em
 [Trigger Flow: catálogo de blocos](/produto/trigger-flow/blocos#de-onde-vem-cada-gatilho).
 </Note>
@@ -40,7 +40,7 @@ mensagens rápidas. Ver [Usuários, papéis e permissões](/produto/papeis-e-per
 |---|---|---|
 | **Gatilho** | Exatamente 1 | O evento que inicia o fluxo para um lead. Pode ter filtros (ex.: "só a tag VIP"). Filtro vazio vale para qualquer valor. |
 | **Condição** | Quantas quiser | Testa regras sobre o lead, a mensagem ou a resposta de um bloco anterior. Tem duas saídas: **Sim** e **Não**. |
-| **Ação** | Quantas quiser | Faz algo: tag, coluna, propriedade, anotação, responsável, IA, notificação, mensagem, template agendado, requisição HTTP, ou **Aguardar** um tempo antes do próximo bloco. |
+| **Ação** | Quantas quiser | Faz algo: tag, coluna, propriedade, anotação, responsável, IA, notificação, mensagem, template agendado, texto gerado pela IA, requisição HTTP, ou **Aguardar** um tempo antes do próximo bloco. |
 
 Todo fluxo roda **para um lead**. Até o gatilho de webhook precisa dizer qual é o
 lead. O catálogo completo, com os campos de cada bloco, está em
@@ -68,8 +68,8 @@ O que o editor recusa ao salvar:
   mais no projeto (o card mostra "(item removido)").
 
 Um gatilho marcado como **em breve** no editor ainda não pode ser usado num fluxo
-ligado. Hoje estão em breve: Mensagem recebida, Propriedade alterada e Lead inativo
-por…. Para lead parado, use **Inatividade do lead** ou **Inatividade de atendimento**.
+ligado. Hoje estão em breve: Mensagem recebida e Lead inativo por…. Para lead
+parado, use **Inatividade do lead** ou **Inatividade de atendimento**.
 
 ### Variáveis
 
@@ -80,10 +80,10 @@ o bloco roda. Há três famílias:
 |---|---|---|
 | `lead.*` | Dados do lead, sempre disponíveis e **atuais** no momento do bloco | `{{lead.name}}`, `{{lead.number}}`, `{{lead.property.cidade}}` |
 | `trigger.*` | O que o gatilho trouxe (varia por gatilho) | `{{trigger.tag.name}}`, `{{trigger.message.text}}`, `{{trigger.body.pedido_id}}` |
-| `node.<id>.*` | A resposta de um bloco **Requisição HTTP** que fica acima no caminho | `{{node.n4.response.status}}`, `{{node.n4.response.body.url}}` |
+| `node.<id>.*` | A resposta de um bloco **Requisição HTTP** ou **Gerar resposta com IA** que fica acima no caminho | `{{node.n4.response.status}}`, `{{node.n4.response.body.url}}`, `{{node.n5.response.body.text}}` (**Texto gerado**) |
 
 O seletor de variáveis de cada campo lista só o que existe naquele ponto do fluxo:
-`trigger.*` do gatilho escolhido e `node.*` dos blocos HTTP que vêm antes.
+`trigger.*` do gatilho escolhido e `node.*` dos blocos HTTP e de IA que vêm antes.
 
 <Visibility for="agents">
 Variáveis `lead.*`:
@@ -110,17 +110,21 @@ Variáveis `trigger.*` por gatilho:
 | `lead.first_message`, `lead.message_received` (em breve) | `trigger.message.text` |
 | `lead.column_changed` | `trigger.column.id`, `trigger.column.name` (coluna de destino) |
 | `lead.tag_added`, `lead.tag_removed` | `trigger.tag.id`, `trigger.tag.name` |
-| `lead.property_changed` (em breve) | `trigger.property.slug`, `trigger.property.value` |
+| `lead.property_changed` | `trigger.property.slug`, `trigger.property.name`, `trigger.property.value` (novo), `trigger.property.previous_value` (anterior; vazio se não havia), `trigger.actor.origin` |
 | `lead.assignee_changed` | `trigger.assignee.{user_id,user_email,user_name,department_id,department_name}`, `trigger.previous_assignee.{user_id,user_email,department_id,department_name}` (ausente na atribuição da entrada), `trigger.actor.{user_id,origin}`, `trigger.assignment_source` (`entry` na atribuição da entrada) |
 | `lead.attendance_inactive`, `lead.lead_inactive` | `trigger.inactivity.started_at` (início da contagem, ISO-8601), `trigger.inactivity.minutes` (prazo em minutos) |
 | `lead.conversation_closed` | `trigger.thread.id` |
+| `lead.human_entered` | `trigger.channel` (`crm` ou `phone`), `trigger.message.{id,type}`, `trigger.user.{id,email,name}` (só no CRM) |
+| `lead.ai_toggled` | `trigger.enabled`, `trigger.mode` (`on`, `off`, `pause`), `trigger.paused_until` (só em `pause`), `trigger.actor.{origin,user_id}` |
 | `webhook.inbound` | `trigger.body`, `trigger.body.<campo>`, `trigger.path` |
 | `lead.created` | `trigger.source` (`whatsapp`, `template`, `upsert`; `api` no disparo manual). Não aparece no seletor do editor. |
 | `lead.inactive` (em breve) | nenhuma além de `lead.*` |
 
 Saídas de um bloco `http.request` com id `n4`: `node.n4.response.status`,
 `node.n4.response.body` e `node.n4.response.body.<caminho>` (qualquer
-profundidade, com ponto).
+profundidade, com ponto). De um `ai.generate_text` com id `n5`:
+`node.n5.response.body.text` (o texto), `.empty` (`true` se a IA não devolveu
+texto), `.input_tokens` e `.output_tokens`. Não existe `node.n5.response.text`.
 </Visibility>
 
 ### Ligar e desligar
@@ -176,21 +180,23 @@ Os fluxos viajam no bloco `flows` do template do projeto. O que o MCP faz:
 Detalhes do bloco em [Referência do template](/trabalhar-com-ia/referencia-do-template#flows).
 
 <Warning>
-Na **criação**, o MCP não roda a validação do editor (ciclos, saídas duplicadas,
-campos obrigatórios). Depois de criar um fluxo pelo MCP, abra-o no editor, clique
-em **Salvar** e só então ligue. Na **edição** de um fluxo existente, a validação
-roda e recusa o grafo com erro.
+Ao criar ou editar um fluxo, o MCP roda as mesmas travas do editor (campo
+obrigatório vazio, valor inválido, bloco solto, ciclos, saídas duplicadas): se
+algo não passa, nada é gravado e o motivo volta em `notes`. Mesmo assim, abra o
+fluxo no editor e confira o desenho antes de ligar.
 </Warning>
 
 ## Armadilhas
 
-- **Gatilho em breve.** Mensagem recebida, Propriedade alterada e Lead inativo
-  por… estão indisponíveis hoje, nem pela API. Um fluxo com esses
+- **Gatilho em breve.** Mensagem recebida e Lead inativo por… estão indisponíveis
+  hoje, nem pela API. Um fluxo com esses
   gatilhos não pode ser ligado. Ver
   [o catálogo](/produto/trigger-flow/blocos#de-onde-vem-cada-gatilho).
 - **Ações do fluxo disparam outros fluxos.** Mover o lead, pôr ou tirar tag,
-  "Definir responsável" e "Encerrar atendimento" dentro de um fluxo disparam os fluxos
-  de Kanban, tag, responsável alterado e conversa encerrada. Monte os fluxos sem
+  "Definir responsável", "Encerrar atendimento", "Ligar, desligar ou pausar a IA" e
+  "Atualizar propriedade" dentro de um fluxo disparam os fluxos de Kanban, tag,
+  responsável alterado, conversa encerrada, IA ligada/desligada e propriedade
+  alterada. Monte os fluxos sem
   laço: um fluxo nunca deve recriar o evento que o disparou.
 - **`{{lead.column}}` e `{{lead.tags}}` trazem ids**, não nomes. Para o nome da
   coluna de destino, use `{{trigger.column.name}}` no gatilho de Kanban.
