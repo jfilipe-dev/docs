@@ -1,11 +1,11 @@
 ---
 title: "Pausa humana"
 description: "Faça a IA parar de responder quando um atendente humano assume a conversa, e volte sozinha depois do tempo definido."
-keywords: ["pausa humana", "pausar IA", "atendente humano", "IA pausada", "IA desligada", "religar IA"]
+keywords: ["pausa humana", "pausar IA", "atendente humano", "IA pausada", "IA desligada", "religar IA", "desligar IA na interação humana"]
 ---
 
 <Visibility for="agents">
-**Quando ler esta página:** quando for configurar a pausa humana: por quantos minutos a IA para depois que um humano responde, o que dispara a pausa, a diferença entre IA pausada e desligada, o que acontece com as mensagens durante a pausa e como religar.
+**Quando ler esta página:** quando for configurar a pausa humana: por quantos minutos a IA para depois que um humano responde, como desligar a IA de vez quando um humano responde, o que dispara a pausa, a diferença entre IA pausada e desligada, o que acontece com as mensagens durante a pausa e como religar.
 </Visibility>
 
 A **pausa humana** é o tempo, em **minutos**, que a IA fica parada para um lead
@@ -24,6 +24,18 @@ valor com que o projeto vem quando ninguém mudou o campo.
 O valor é gravado quando você sai do campo e vale na hora, sem publicar.
 
 **0 = sem pausa**: a IA continua respondendo mesmo depois de um humano escrever.
+
+### Desligar IA na interação humana
+
+Logo acima da pausa fica a chave **Desligar IA na interação humana**. Ligada, a
+resposta do humano **desliga** a IA para o lead, em vez de pausar: é o mesmo
+estado do botão de desligar, e a IA só volta quando alguém religar ou encerrar o
+atendimento. O campo de minutos fica travado enquanto a chave estiver ligada; ao
+desligar a chave, a pausa volta ao valor de antes.
+
+Use quando a equipe, depois de entrar na conversa, conduz o atendimento até o
+fim. Vale para o que dispara a pausa (tabela abaixo): resposta pelo chat da
+Zatten ou pelo celular.
 
 ## O que dispara a pausa
 
@@ -55,7 +67,7 @@ de **Conversas**.
 |---|---|---|---|
 | **Ligado** | A IA responde. | — | Padrão; alguém religou; o atendimento foi encerrado; a pausa acabou. |
 | **Pausado até…** | A IA não responde até a data e hora mostradas. | **Sim**, no horário mostrado. | Pausa humana; pausa pela API ou por fluxo. |
-| **Desligado** | A IA não responde mais a esse lead. | **Não.** | Chave **Agente IA**; coluna com **Desativar IA** ou **Transbordo**; ações **Transferir para humano** ou **Desligar a IA** do agente; API ou fluxo sem prazo. |
+| **Desligado** | A IA não responde mais a esse lead. | **Não.** | Chave **Agente IA**; coluna com **Desativar IA** ou **Transbordo**; ações **Transferir para humano** ou **Desligar a IA** do agente; API ou fluxo sem prazo; resposta de um humano com **Desligar IA na interação humana** ligada. |
 
 <Warning>
 A ação **Transferir para humano** do agente **desliga** a IA para o lead, não pausa.
@@ -100,7 +112,7 @@ não tem opção de pausar por X minutos.
 |---|---|
 | A equipe faz intervenções rápidas e devolve para a IA | **30 a 60 min** |
 | O humano costuma conduzir a conversa por um tempo (negociação, dúvida técnica) | **120 a 240 min** |
-| O humano assume até o fim | Pausa curta **e** desligar a IA do lead (ou usar uma coluna de transbordo) |
+| O humano assume até o fim | **Desligar IA na interação humana** ligada (ou desligar a IA do lead, ou usar uma coluna de transbordo) |
 | Sem intervenção humana | **0** |
 
 O valor certo depende de quanto tempo a equipe leva para concluir uma
@@ -117,6 +129,11 @@ minutos. A escrita grava na hora (não cria versão do agente).
 ```
 
 - Tipo: inteiro, mínimo 0 no template. Unidade: minutos. A tela limita a 1440.
+- **Desligar IA na interação humana** não tem campo próprio: é
+  `"pause_in_human_interaction": 52596000` (100 anos em minutos). A pausa vira
+  agora + 100 anos, o mesmo que o desligar grava, e o lead fica desligado. A tela
+  mostra a chave ligada para qualquer valor a partir de 26298000 (50 anos). Para
+  voltar a só pausar, grave os minutos (ex.: `60`).
 - Padrão: `5`. `should_update_on_user_echo` vem `true` por padrão.
 - Valor nulo no banco (raro): o servidor usa 0 (sem pausa) para respostas pelo celular;
   o chat da Zatten usa 5 minutos.
@@ -139,6 +156,9 @@ minutos. A escrita grava na hora (não cria versão do agente).
 
 - **Pausada não é desligada.** A pausa acaba sozinha. Se o humano vai até o fim,
   desligue a IA do lead ou use uma coluna de transbordo.
+- **Com Desligar IA na interação humana, a IA não volta sozinha.** Qualquer
+  resposta da equipe, mesmo um "já te retorno", desliga a IA daquele lead até
+  alguém religar. Ligue só se a equipe assume o atendimento quando entra.
 - **Pausa 0 = sem pausa.** O agente responde logo depois do humano, por cima da
   conversa.
 - **O padrão de 5 minutos é curto** para a maioria das equipes. Se o humano costuma
@@ -168,7 +188,7 @@ sozinha.
 </Accordion>
 <Accordion title="Dá para a IA voltar só no dia seguinte?">
 Use até 1440 minutos na tela, ou pause pela API com `pause_minutes` (até 10080, 7
-dias). Para não voltar mais, desligue.
+dias). Para não voltar mais, ligue **Desligar IA na interação humana**.
 </Accordion>
 <Accordion title="O agente sabe o que o humano disse?">
 No LangChain Agent, sim: na próxima resposta, as mensagens do humano entram no

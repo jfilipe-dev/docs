@@ -94,7 +94,7 @@ na web) são do motor antigo; no LangChain Agent, isso fica no bloco `langchain`
 | Campo | Tipo | Motor | Notas |
 |---|---|---|---|
 | `message_buffer` | número ≥ 1 | os dois | Segundos. Abaixo de 1, a escrita é recusada. Num projeto com buffer 0 ou vazio, a mensagem é salva e os webhooks saem, mas ela não vai ao agente (a IA não responde) |
-| `pause_in_human_interaction` | número ≥ 0 | os dois | Minutos de pausa da IA depois que um humano responde |
+| `pause_in_human_interaction` | número ≥ 0 | os dois | Minutos de pausa da IA depois que um humano responde. `52596000` (100 anos) = **Desligar IA na interação humana**: o lead fica desligado até alguém religar. Veja [Pausa humana](/engenharia-de-ia/pausa-humana) |
 | `message_segmentation` | boolean | os dois | Divide a resposta em várias mensagens |
 | `eleven_labs` | boolean | os dois | Responde em áudio quando o lead manda áudio |
 | `eleven_labs_api_key`, `eleven_labs_voice_id` | string | os dois | Exigidos com `eleven_labs` |
