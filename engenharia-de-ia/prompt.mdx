@@ -187,6 +187,29 @@ Ao **duplicar** o projeto, as variáveis nascem **vazias**, a menos que você ma
 **Levar os valores das variáveis**. As perguntas e o **Gestor** vão junto: o cliente
 novo responde as dele.
 
+## Blocos do prompt
+
+Para ligar e desligar partes do prompt sem apagar texto (uma promoção, um
+horário especial, uma regra em teste), divida o prompt em **blocos**.
+
+- O prompt de hoje é o bloco **Padrão**. Ele não pode ser apagado e começa ligado.
+- **+ Adicionar bloco**, abaixo dele, cria outro. Cada bloco tem nome, uma
+  descrição (quando ligar ou desligar), um interruptor, setas para mudar a ordem e
+  o mesmo editor, com `@` e variáveis.
+- O agente recebe os blocos **ligados**, na ordem, separados por uma linha em
+  branco. Bloco desligado não chega ao agente.
+- Desligar ou ligar é uma mudança como outra: vale depois de **Publicar**. No
+  **Testar**, o efeito aparece antes de salvar.
+- Uma variável que só aparece num bloco desligado sai da aba **Informações** do
+  gestor. Para ele responder mesmo assim, marque **O gestor responde as variáveis
+  deste bloco mesmo com ele desligado**.
+- Apagando os outros blocos, o prompt volta a ser um texto só, igual ao de antes.
+- O diff de versões mostra os blocos criados, ligados, desligados, renomeados,
+  movidos e apagados.
+
+Ao duplicar o projeto ou criar de um template, os blocos vão juntos, com o
+mesmo estado ligado ou desligado.
+
 ## Exemplos curtos por nicho
 
 São trechos para adaptar, não prompts completos. Os modelos de nicho do painel
@@ -308,6 +331,18 @@ painel. Veja [Como uma escrita funciona](/trabalhar-com-ia/como-uma-escrita-func
 - Variável usada no prompt e vazia impede ligar o agente.
 - Antes de propor um prompt novo, leia o atual inteiro e as descrições das tools:
   a regra pode já estar numa descrição ou numa skill.
+- **Blocos:** `instructions.prompt_blocks` é uma lista de
+  `{ id, name, description?, active, text, ask_when_inactive? }`, só do painel.
+  Com blocos, o `system_prompt` é **sempre** a junção dos ativos, na ordem, com
+  `"\n\n"` (bloco ativo de texto vazio não entra). Para mudar o prompt, mande os
+  **blocos**; o `system_prompt` pode ir ausente (é montado) ou igual à junção. Um
+  `system_prompt` diferente, ou um `system_prompt` novo sem os blocos num agente que
+  tem blocos, é **recusado** (`ok: false`, motivo em `message`). Ausente mantém os
+  blocos atuais; `[]` volta ao prompt único. O bloco `padrao` é o Padrão do painel;
+  `id` único, `name` não vazio, ao menos um ativo.
+- `ask_when_inactive: true` mantém as variáveis do bloco desligado na aba
+  **Informações** do gestor.
+- Para ligar ou desligar uma parte, troque `active` do bloco; não reescreva o texto.
 </Visibility>
 
 ## Armadilhas
