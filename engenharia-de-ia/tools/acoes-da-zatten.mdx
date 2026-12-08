@@ -1,11 +1,11 @@
 ---
 title: "Ações da Zatten (tools nativas)"
-description: "Deixe o agente agir no CRM: mover no funil, marcar tags, agendar mensagens, transferir para humano e desligar a IA."
-keywords: ["ações da Zatten", "tools nativas", "mover no funil", "tags", "transferir para humano", "agendar mensagem", "departamento", "propriedade"]
+description: "Deixe o agente agir no CRM: mover no funil, marcar tags, alterar o nome do lead, agendar mensagens, transferir para humano, desligar a IA e consultar o horário atual."
+keywords: ["ações da Zatten", "tools nativas", "mover no funil", "tags", "transferir para humano", "agendar mensagem", "departamento", "propriedade", "nome do lead", "horário atual", "fuso horário"]
 ---
 
 <Visibility for="agents">
-**Quando ler esta página:** quando quiser saber o que cada ação da Zatten faz no CRM (mover no funil, tags, departamento, propriedade, agendar e cancelar mensagem, transferir para humano, desligar a IA, lista de tarefas), o que o modelo vê, quando usar, como instruir no prompt e como acrescentar a regra do negócio.
+**Quando ler esta página:** quando quiser saber o que cada ação da Zatten faz no CRM (mover no funil, tags, departamento, propriedade, alterar nome do lead, agendar e cancelar mensagem, transferir para humano, desligar a IA, horário atual, lista de tarefas), o que o modelo vê, quando usar, como instruir no prompt e como acrescentar a regra do negócio.
 </Visibility>
 
 As **ações da Zatten** são as tools prontas que mexem no CRM do próprio projeto:
@@ -14,13 +14,14 @@ propriedade, agendar um template, passar para um humano. Não há API para
 configurar. Você escolhe a ação, o alvo (qual coluna, qual tag) e escreve quando
 usar.
 
-Cada ação vale para **um alvo**. Para o agente mover para três colunas, adicione
+A maioria das ações vale para **um alvo**. Para o agente mover para três colunas, adicione
 três ações "Mover no funil", uma por coluna.
 
 ## Onde fica no painel
 
 Editor do agente → **Tools** → **Adicionar** → filtro **CRM**. Escolha a ação,
-depois o alvo em **Selecione a opção**. "Lista de tarefas" fica em **Utilidades**.
+depois o alvo em **Selecione a opção**. **Alterar nome do lead** não tem alvo:
+entra direto. "Horário atual" e "Lista de tarefas" ficam em **Utilidades**.
 
 Ao abrir uma ação já criada, só dois campos são editáveis:
 
@@ -238,6 +239,34 @@ Valores aceitos: "Até 10", "11 a 50", "Mais de 50". Use exatamente um deles.
 
 ---
 
+## Alterar nome do lead
+
+**O que faz no CRM.** Troca o nome do lead pelo que o modelo enviar. Espaços
+sobrando são removidos. Nome vazio ou com mais de 120 caracteres não é gravado, e
+a resposta diz "Nada foi alterado".
+
+**Parâmetros que o modelo vê.** `name` (texto, obrigatório): o nome do lead.
+
+**Nome que o modelo vê.** `lead_rename`.
+
+**Quando usar.** Quando o cliente diz como se chama, ou corrige o nome que
+apareceu no WhatsApp ("aqui é a Dra. Ana, não Aninha").
+
+**Exemplo no prompt.**
+
+```text
+Quando o cliente disser o nome, altere o nome do lead para o nome e o sobrenome
+que ele informou, sem apelido nem saudação.
+```
+
+**Armadilhas.**
+
+- O nome do WhatsApp se perde: a troca é por cima. Se o nome atual importa (uma
+  empresa, um apelido que a equipe usa), diga no prompt quando **não** trocar.
+- Grave só o nome da pessoa. "Ana, a mãe do Pedro" vira o nome do contato.
+
+---
+
 ## Agendar mensagem
 
 **O que faz no CRM.** Programa o envio de um template do WhatsApp para o lead. Na
@@ -362,6 +391,57 @@ Desligar sem avisar deixa o lead sem resposta até alguém abrir a conversa.
 
 ---
 
+## Horário atual
+
+**O que faz.** Não mexe no CRM. Devolve ao modelo a data e a hora exatas, com
+minutos, no fuso escolhido ao criar a ação.
+
+Ao criar, escolha o fuso em **Selecione a opção**. Os fusos do Brasil vêm
+primeiro (Horário de Brasília, Amazonas, Mato Grosso, Acre, Fernando de
+Noronha…), seguidos de Portugal e de todos os outros. Use a busca para achar uma
+cidade, por exemplo "lisbon" ou "new york".
+
+**Parâmetros que o modelo vê.** Nenhum.
+
+**Nome que o modelo vê.** `time_now_<fuso>`, por exemplo
+`time_now_america_sao_paulo`.
+
+**O que o modelo recebe de volta.**
+
+```json
+{
+  "timezone": "America/Sao_Paulo",
+  "utc_offset": "UTC-03:00",
+  "iso": "2026-12-05T14:32:10-03:00",
+  "date": "2026-12-05",
+  "time": "14:32",
+  "weekday": "sábado",
+  "formatted": "sábado, 5 de dezembro de 2026 às 14:32"
+}
+```
+
+**Quando usar.** O bloco [Agora](/engenharia-de-ia/contexto-injetado) já leva ao
+modelo a data e a **hora cheia** de Brasília em toda mensagem. Adicione esta ação
+quando isso não basta:
+
+- o negócio fica **fora do horário de Brasília** (Manaus, Cuiabá, Lisboa);
+- o atendimento depende dos **minutos**: "fechamos às 18h30", "pedido até 11h45
+  sai hoje";
+- o modelo precisa montar uma data em ISO com o fuso certo para **Agendar
+  mensagem** no modo "A IA decide".
+
+Para vários fusos (uma rede com lojas em Manaus e em São Paulo), adicione uma
+ação por fuso.
+
+**Exemplo no prompt.**
+
+```text
+Antes de dizer se a loja está aberta ou de combinar um horário, consulte o
+horário atual. Atendemos de segunda a sexta, das 8h às 18h30, horário de Manaus.
+```
+
+---
+
 ## Lista de tarefas
 
 **O que faz.** Não mexe no CRM. Dá ao agente uma lista de etapas que ele mesmo
@@ -394,8 +474,8 @@ Campos de `_zatten`:
 
 | Campo | Conteúdo |
 |---|---|
-| `template` | A ação: `kanban.move`, `tag.add`, `tag.add_only`, `tag.remove`, `department.select`, `properties.update`, `schedule.add`, `schedule.remove`, `transbordo.notify`, `attendant.shutdown`. Lista de tarefas é `agent.todo_list` (em `type: "builtin"`). |
-| `target_name` | Nome da coluna, tag, departamento ou propriedade. Em agendamento, o nome do template. |
+| `template` | A ação: `kanban.move`, `tag.add`, `tag.add_only`, `tag.remove`, `department.select`, `properties.update`, `lead.rename`, `schedule.add`, `schedule.remove`, `transbordo.notify`, `attendant.shutdown`, `time.now`. Lista de tarefas é `agent.todo_list` (em `type: "builtin"`). |
+| `target_name` | Nome da coluna, tag, departamento ou propriedade. Em agendamento, o nome do template. Em `time.now`, o fuso IANA (`America/Sao_Paulo`). `lead.rename` não tem alvo. |
 | `target_slug` | Slug da propriedade (só em `properties.update`). |
 | `target_id` | Id do alvo no projeto. Pode faltar no template; é refeito pelo nome. |
 | `note` | O texto de **Quando usar no seu atendimento**. |
@@ -427,6 +507,18 @@ Exemplo de ação de propriedade (o parâmetro é o slug):
 quando alguém salva a ação. A escrita pelo MCP (`update_template`) **não** recompõe
 `description` a partir de `note`: mudar só a `note` não muda o que o modelo lê.
 
+As ações sem alvo do projeto podem ir só com o `_zatten`: a Zatten monta o resto
+(nome, descrição, endereço e parâmetros) ao aplicar.
+
+```json
+{ "_zatten": { "template": "lead.rename" } }
+{ "_zatten": { "template": "time.now", "target_name": "America/Manaus" } }
+```
+
+O fuso de `time.now` vale em qualquer projeto: não é procurado no projeto de
+destino e a ação nunca é descartada por falta de alvo. Fuso que não existe faz a
+ação responder com erro em toda chamada, então use o nome IANA exato.
+
 Mantenha `inject_context: true`, `method: "POST"` e `require_approval: false` nas
 ações da Zatten. Renomear coluna, tag ou departamento: mande o bloco `langchain`
 junto (veja [Referência do template](/trabalhar-com-ia/referencia-do-template#armadilhas)).
@@ -434,7 +526,8 @@ junto (veja [Referência do template](/trabalhar-com-ia/referencia-do-template#a
 
 ## Armadilhas
 
-- **Uma ação por alvo.** "Mover no funil" para três colunas são três ações.
+- **Uma ação por alvo.** "Mover no funil" para três colunas são três ações; dois
+  fusos são duas ações "Horário atual".
 - **Ações que desligam a IA** (coluna com Desativar IA ou Transbordo, Transferir
   para humano, Desligar a IA) cortam a conversa na hora. O prompt deve mandar a
   despedida antes.

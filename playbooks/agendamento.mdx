@@ -120,7 +120,7 @@ Se a agenda for um app integrado (Google Agenda, Cal.com), configure também a *
 
 **Por que cancelar antes de reagendar?** Agendar o mesmo template de novo **não substitui** o anterior: o lead receberia os dois lembretes. **Cancelar agendamento** apaga todos os envios futuros daquele template para o lead.
 
-**Por que o fuso no horário?** No modo **A IA decide**, o modelo manda a data e a hora em ISO 8601. Sem o `-03:00` no fim, o horário pode ser lido em outro fuso e o lembrete sai horas antes ou depois. O bloco [Agora](/engenharia-de-ia/contexto-injetado) traz a hora de Brasília, cheia. Se o cliente final atende em outro fuso, diga no prompt como converter.
+**Por que o fuso no horário?** No modo **A IA decide**, o modelo manda a data e a hora em ISO 8601. Sem o `-03:00` no fim, o horário pode ser lido em outro fuso e o lembrete sai horas antes ou depois. O bloco [Agora](/engenharia-de-ia/contexto-injetado) traz a hora de Brasília, cheia. Se o cliente final atende em outro fuso, ou se os minutos importam, adicione a ação [Horário atual](/engenharia-de-ia/tools/acoes-da-zatten) com o fuso dele: o modelo recebe a data e a hora exatas já com o deslocamento certo.
 
 **Por que template no lembrete, e não texto?** O lembrete sai 24 horas antes, e a janela de 24h do lead quase sempre já fechou. Fora dela, só template aprovado sai. Veja [Janela de 24h](/comecar/janela-de-24h).
 
