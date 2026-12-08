@@ -483,6 +483,26 @@
               "type": "boolean",
               "default": true
             }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Quantas mensagens trazer, de 1 a 500. Sem ele, vale o limite de histórico do projeto (`message_quantity` do agente). Para a conversa inteira, pagine com `cursor`.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "O `next_cursor` da resposta anterior. Devolve a página seguinte, com mensagens mais antigas. Opaco: use o valor que a rota devolveu.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -1872,6 +1892,10 @@
           "context": {
             "type": "string",
             "description": "Um texto consolidado com as informações do lead e o histórico da conversa, formatado para LLMs."
+          },
+          "next_cursor": {
+            "type": ["string", "null"],
+            "description": "Cursor da próxima página (mensagens mais antigas). `null` quando a conversa acabou."
           }
         }
       },
@@ -1886,6 +1910,10 @@
           },
           "lead": {
             "$ref": "#/components/schemas/LeadDetails"
+          },
+          "next_cursor": {
+            "type": ["string", "null"],
+            "description": "Cursor da próxima página (mensagens mais antigas). `null` quando a conversa acabou."
           }
         }
       },

@@ -85,7 +85,7 @@ O assistente lê sem pedir "sim".
 |---|---|
 | Dados de um lead (coluna, tags, propriedades, anotação, responsável, status da IA, `id`) | `GET /leads/{numero}` |
 | Conversas (threads) de um lead, com abertura e encerramento | `GET /leads/{numero}/threads` |
-| Histórico de mensagens de uma conversa | `GET /messages/history?leadNumber={numero}` (opcional `thread_id`; `llm_format=false` devolve JSON em vez de texto corrido) |
+| Histórico de mensagens de uma conversa | `GET /messages/history?leadNumber={numero}` (opcional `thread_id`; `llm_format=false` devolve JSON em vez de texto corrido; `limit` até 500 e `cursor` para paginar a conversa inteira) |
 | Colunas do funil | `GET /kanban` |
 | Tags | `GET /tags` |
 | Propriedades e valores de uma propriedade em lista | `GET /properties`, `GET /properties/{slug}/values` |
