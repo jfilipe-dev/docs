@@ -1,11 +1,11 @@
 ---
 title: "Histórico de mensagens"
 description: "Puxe pela API o histórico de mensagens de um lead, em texto pronto para outra IA ou em JSON com os tokens de cada mensagem."
-keywords: ["GET /messages/history", "histórico de mensagens", "llm_format", "thread_id", "input_tokens", "output_tokens", "conversa", "limit", "cursor", "next_cursor", "paginação"]
+keywords: ["GET /messages/history", "histórico de mensagens", "llm_format", "thread_id", "input_tokens", "output_tokens", "conversa", "limit", "cursor", "next_cursor", "paginação", "include_errors", "erros da Meta", "mensagem falhou", "falha de envio", "observabilidade"]
 ---
 
 <Visibility for="agents">
-**Quando ler esta página:** quando for ler a conversa de um lead pela API: GET /messages/history em texto pronto para IA (llm_format=true) ou em JSON (llm_format=false, com input_tokens e output_tokens por mensagem), como escolher a conversa com thread_id, quantas mensagens vêm (limit), como paginar a conversa inteira com cursor/next_cursor, a ordem e os erros.
+**Quando ler esta página:** quando for ler a conversa de um lead pela API: GET /messages/history em texto pronto para IA (llm_format=true) ou em JSON (llm_format=false, com input_tokens e output_tokens por mensagem), como escolher a conversa com thread_id, quantas mensagens vêm (limit), como paginar a conversa inteira com cursor/next_cursor, a ordem e os erros. E como ver o que deu errado na conversa (include_errors=true): mensagens que falharam, mensagens de erro e o erro da Meta de cada uma.
 </Visibility>
 
 `GET /messages/history` devolve as mensagens de **uma conversa** de um lead, junto com
@@ -25,8 +25,11 @@ os dados do lead. Há dois formatos:
 | `llm_format` | `true` ou `false` | Não | Padrão `true`. |
 | `limit` | inteiro | Não | Quantas mensagens trazer, **de 1 a 500**. Sem ele, vale o limite de histórico do projeto. |
 | `cursor` | string | Não | O `next_cursor` da resposta anterior, para ler a página seguinte (mensagens mais antigas). |
+| `include_errors` | `true` ou `false` | Não | Padrão `false`. Com `true`, a conversa vem inteira, com o que deu errado. Ver [Ver o que deu errado](#ver-o-que-deu-errado). |
 
 ## Quais mensagens vêm
+
+Sem `include_errors` (o padrão):
 
 - As **mais recentes** da conversa. Sem `limit`, vem até o limite de histórico do
   projeto (campo `message_quantity` do agente, mínimo 20): o mesmo recorte que o agente
@@ -37,6 +40,9 @@ os dados do lead. Há dois formatos:
   fila não vêm.
 - Texto, áudio (pela transcrição), contato, botão e template. Imagem e documento só vêm
   se foram processados para a IA. Vídeo não vem.
+
+Com `include_errors=true`, nenhum desses filtros vale: vem tudo o que está na conversa.
+Ver [Ver o que deu errado](#ver-o-que-deu-errado).
 
 ## Resposta com llm_format=false
 
@@ -91,7 +97,7 @@ os dados do lead. Há dois formatos:
 | `from` | Quem escreveu: `LEAD` (o lead), `ATTENDANT` (o agente, e também mensagens enviadas pela API), `USER` (um humano da equipe, pelo CRM ou pelo app). |
 | `type` | `TEXT`, `AUDIO`, `IMAGE`, `DOCUMENT`, `CONTACT`, `BUTTON`, `TEMPLATE`. Projetos no motor antigo podem trazer também chamadas de função. |
 | `message` | O texto. Áudio: a transcrição. Imagem e documento: a legenda (pode vir vazia). |
-| `status` | `SENT`, `DELIVERED` ou `READ`. |
+| `status` | `SENT`, `DELIVERED` ou `READ`. Com `include_errors=true`, também `FAILED`, `PENDING` ou vazio. |
 | `source` | O canal. Hoje sempre `WA_API`. |
 | `input_tokens`, `output_tokens` | Tokens de entrada e de saída do modelo para gerar aquela resposta. `null` quando a mensagem não passou por modelo (do lead, de um humano, da API). `null` não é zero: não some como zero. |
 | `created_at` | Data e hora, ISO 8601. |
@@ -119,12 +125,83 @@ mensagens do agente e multiplique pelo preço por token do modelo. Passo a passo
 O texto é em inglês, com as datas em UTC no formato brasileiro, e na mesma ordem do
 JSON (mais recente primeiro). Não traz tokens.
 
+## Ver o que deu errado
+
+Com `include_errors=true`, a rota devolve a conversa **inteira**, do jeito que está
+gravada, para você ver o que aconteceu em cada mensagem. Serve para investigar uma
+conversa, montar um relatório de falhas ou dar a outra IA o rastro completo. O padrão é
+`false`: quem não manda o parâmetro recebe a resposta de sempre.
+
+O que passa a vir:
+
+- Mensagens que **falharam** (`status: "FAILED"`), por exemplo uma mensagem fora da
+  janela de 24 horas que a Meta recusou.
+- Mensagens que ficaram **na fila** (`status: "PENDING"`).
+- Mensagens **de erro** gravadas na conversa, com `type` começando em `ERROR`:
+  `ERROR_META_UNSUPPORTED_MESSAGE` (o lead mandou um tipo que o WhatsApp não entrega
+  pela API), `ERROR_UNSUPPORTED_MEDIA`, `ERROR_MEDIA_INTERPRETATION`,
+  `ERROR_AI_RESPONSE_BLOCKED`, `ERROR`.
+- Vídeo, texto vazio e mídia não processada para a IA.
+
+E cada mensagem ganha dois campos:
+
+| Campo | O que é |
+|---|---|
+| `error` | O motivo da falha. Quando veio da Meta, é a lista de erros dela, com `code`, `title`, `message` e `error_data.details`. Pode vir também um objeto (Zapster) ou um texto. `null` quando não houve erro. |
+| `attempts` | Quantas tentativas de envio houve. `null` quando não se aplica. |
+
+```json
+{
+  "id": "1c2d3e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f",
+  "from": "ATTENDANT",
+  "type": "TEXT",
+  "message": "Oi Maria, conseguiu ver o orçamento?",
+  "status": "FAILED",
+  "source": "WA_API",
+  "input_tokens": null,
+  "output_tokens": null,
+  "created_at": "2026-10-08T10:00:02.000+00:00",
+  "error": [
+    {
+      "code": 131047,
+      "title": "Re-engagement message",
+      "message": "Re-engagement message",
+      "error_data": {
+        "details": "Message failed to send because more than 24 hours have passed since the customer last replied to this number."
+      }
+    }
+  ],
+  "attempts": 1
+}
+```
+
+Com `llm_format=true`, o erro vai no próprio texto, entre colchetes no fim da linha da
+mensagem: `... said: "Oi Maria, conseguiu ver o orçamento?". [status: FAILED; error: [{"code":131047,...}]]`.
+
+```bash
+# A conversa inteira, com as falhas, em JSON
+curl -G "https://api.zatten.com/api/v1/messages/history" \
+  -H "x-api-key: $ZATTEN_API_KEY" \
+  --data-urlencode "leadNumber=5511999998888" \
+  --data-urlencode "llm_format=false" \
+  --data-urlencode "include_errors=true" \
+  --data-urlencode "limit=500"
+
+# Só as mensagens com problema (de uma página)
+... | jq '.message_history[] | select(.error != null or .status == "FAILED" or (.type | startswith("ERROR")))'
+```
+
+<Note>
+Com `include_errors=true`, `limit` e `cursor` funcionam igual. Como nada é descartado,
+a página vem cheia até o `limit`, e a contagem é maior que sem o parâmetro.
+</Note>
+
 ## Erros
 
 | Código | `error` | Causa |
 |---|---|---|
 | 400 | `Phone number is required` / `Invalid phone number` | Faltou `leadNumber`, ou ele tem menos de 10 ou mais de 15 caracteres. |
-| 400 | `Invalid boolean value` | `llm_format` diferente de `true`/`false`. |
+| 400 | `Invalid boolean value` | `llm_format` ou `include_errors` diferente de `true`/`false`. |
 | 400 | `Invalid limit` / `limit must be at least 1` / `limit must be at most 500` | `limit` não é inteiro ou está fora de 1 a 500. |
 | 400 | `Invalid cursor` | O `cursor` não é um `next_cursor` devolvido pela rota. |
 | 404 | `Lead with phone number … not found` | O número não é um lead do projeto. |
@@ -195,6 +272,8 @@ Chame `GET /messages/history` com o `thread_id` de cada conversa, paginando com
 
 - **Sem `limit`, não é a conversa inteira.** Vem só até o limite de histórico do
   projeto. Para ler tudo, use `limit` e pagine com `cursor`.
+- **Falhas e erros não vêm por padrão.** Uma mensagem que a Meta recusou some do
+  histórico. Para ver o que deu errado, mande `include_errors=true`.
 - **O fim é `next_cursor: null`.** Página menor que o `limit` não quer dizer que acabou.
 - **A ordem é da mais nova para a mais antiga.** Inverta antes de mostrar como chat.
 - **Atendimento encerrado dá 404 sem `thread_id`.** O lead fica sem conversa aberta até

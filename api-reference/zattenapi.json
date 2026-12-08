@@ -503,6 +503,16 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "include_errors",
+            "in": "query",
+            "description": "Opcional, padrão `false`. Com `true`, devolve a conversa inteira, com o que deu errado: mensagens que falharam (`FAILED`), que ficaram na fila (`PENDING`), mensagens de erro (`type` `ERROR_*`) e as sem conteúdo. Cada mensagem ganha `error` e `attempts`. Sem ele, a resposta é a de sempre.",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
           }
         ],
         "responses": {
@@ -1747,6 +1757,22 @@
           "created_at": {
             "type": "string",
             "format": "date-time"
+          },
+          "error": {
+            "description": "Só com `include_errors=true`. O motivo da falha: o JSON de erro da Meta (lista com `code`, `title`, `message`, `error_data`), o detalhe da Zapster, ou um texto. `null` quando não houve erro.",
+            "type": [
+              "array",
+              "object",
+              "string",
+              "null"
+            ]
+          },
+          "attempts": {
+            "description": "Só com `include_errors=true`. Quantas tentativas de envio houve. `null` quando não se aplica.",
+            "type": [
+              "integer",
+              "null"
+            ]
           }
         }
       },

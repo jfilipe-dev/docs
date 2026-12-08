@@ -84,7 +84,8 @@ contando à Zatten como foi e onde travou.
 1. **Sinal:** a reclamação.
 2. **Estado:** `find_contacts` com `query: "Maria"` e o período de ontem → o
    número dela → `GET /leads/{numero}/threads` e `GET /messages/history` pela API
-   do dia a dia. Com o [LangSmith](/engenharia-de-ia/langsmith) ligado, o trace da
+   do dia a dia, com `include_errors=true` para ver mensagens que falharam e o erro
+   da Meta de cada uma. Com o [LangSmith](/engenharia-de-ia/langsmith) ligado, o trace da
    resposta mostra se a tool de agendamento foi chamada e o que voltou.
 3. **Triagem:** se a tool falhou porque a API do cliente recusou, a correção é na
    tool (verificável). Se o agente não devia agendar naquele caso, é regra de

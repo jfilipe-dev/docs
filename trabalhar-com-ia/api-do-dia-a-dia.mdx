@@ -85,7 +85,7 @@ O assistente lê sem pedir "sim".
 |---|---|
 | Dados de um lead (coluna, tags, propriedades, anotação, responsável, status da IA, `id`) | `GET /leads/{numero}` |
 | Conversas (threads) de um lead, com abertura e encerramento | `GET /leads/{numero}/threads` |
-| Histórico de mensagens de uma conversa | `GET /messages/history?leadNumber={numero}` (opcional `thread_id`; `llm_format=false` devolve JSON em vez de texto corrido; `limit` até 500 e `cursor` para paginar a conversa inteira) |
+| Histórico de mensagens de uma conversa | `GET /messages/history?leadNumber={numero}` (opcional `thread_id`; `llm_format=false` devolve JSON em vez de texto corrido; `limit` até 500 e `cursor` para paginar a conversa inteira; `include_errors=true` traz também as mensagens que falharam e os erros, com o motivo de cada um) |
 | Colunas do funil | `GET /kanban` |
 | Tags | `GET /tags` |
 | Propriedades e valores de uma propriedade em lista | `GET /properties`, `GET /properties/{slug}/values` |
@@ -101,8 +101,11 @@ primeiro, até o limite de histórico do projeto (`message_quantity`). Sem
 chamada dá 404, e o id da conversa vem de `GET /leads/{numero}/threads`. Para
 análises, use `llm_format=false`: cada mensagem vem com `from` (`LEAD`,
 `ATTENDANT` para a IA, `USER` para um humano da equipe), `type`, `message`,
-`status`, `source`, `created_at`, `input_tokens` e `output_tokens`. Ver
-[Histórico](/api/historico).
+`status`, `source`, `created_at`, `input_tokens` e `output_tokens`. Para
+investigar uma conversa (por que a mensagem não chegou, o que a Meta recusou), mande
+`include_errors=true`: vêm também as mensagens que falharam, as que ficaram na fila e
+as de erro, cada uma com `error` (o erro da Meta, com `code` e `title`) e `attempts`.
+Ver [Histórico](/api/historico#ver-o-que-deu-errado).
 
 ## Escrita num lead: "sim" com o lead e o conteúdo exatos
 
@@ -178,6 +181,8 @@ campanha no painel ([Campanhas](/produto/campanhas)).
   histórico do projeto, das mais novas para as mais antigas. Conversas encerradas
   ficam em outras threads (`GET /leads/{numero}/threads`); sem `thread_id`, lead com
   atendimento encerrado dá 404.
+- **Histórico sem falhas, por padrão.** Mensagem que falhou ou que a Meta recusou não
+  aparece. Para investigar, use `include_errors=true`.
 
 ## Para saber mais
 
