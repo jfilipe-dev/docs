@@ -1,11 +1,11 @@
 ---
 title: "Histórico de mensagens"
 description: "Puxe pela API o histórico de mensagens de um lead, em texto pronto para outra IA ou em JSON com os tokens de cada mensagem."
-keywords: ["GET /messages/history", "histórico de mensagens", "llm_format", "thread_id", "input_tokens", "output_tokens", "conversa", "limit", "cursor", "next_cursor", "paginação", "include_errors", "erros da Meta", "mensagem falhou", "falha de envio", "observabilidade"]
+keywords: ["GET /messages/history", "histórico de mensagens", "llm_format", "thread_id", "input_tokens", "output_tokens", "conversa", "limit", "cursor", "next_cursor", "paginação", "include_errors", "erros da Meta", "mensagem falhou", "falha de envio", "observabilidade", "include_thread_data", "propriedades de conversa", "tags de conversa", "resumo da conversa", "snapshot"]
 ---
 
 <Visibility for="agents">
-**Quando ler esta página:** quando for ler a conversa de um lead pela API: GET /messages/history em texto pronto para IA (llm_format=true) ou em JSON (llm_format=false, com input_tokens e output_tokens por mensagem), como escolher a conversa com thread_id, quantas mensagens vêm (limit), como paginar a conversa inteira com cursor/next_cursor, a ordem e os erros. E como ver o que deu errado na conversa (include_errors=true): mensagens que falharam, mensagens de erro e o erro da Meta de cada uma.
+**Quando ler esta página:** quando for ler a conversa de um lead pela API: GET /messages/history em texto pronto para IA (llm_format=true) ou em JSON (llm_format=false, com input_tokens e output_tokens por mensagem), como escolher a conversa com thread_id, quantas mensagens vêm (limit), como paginar a conversa inteira com cursor/next_cursor, a ordem e os erros. E como ver o que deu errado na conversa (include_errors=true): mensagens que falharam, mensagens de erro e o erro da Meta de cada uma. E como trazer os dados daquela conversa (include_thread_data=true): propriedades e tags de conversa, coluna e resumo, inclusive de conversa encerrada.
 </Visibility>
 
 `GET /messages/history` devolve as mensagens de **uma conversa** de um lead, junto com
@@ -26,6 +26,7 @@ os dados do lead. Há dois formatos:
 | `limit` | inteiro | Não | Quantas mensagens trazer, **de 1 a 500**. Sem ele, vale o limite de histórico do projeto. |
 | `cursor` | string | Não | O `next_cursor` da resposta anterior, para ler a página seguinte (mensagens mais antigas). |
 | `include_errors` | `true` ou `false` | Não | Padrão `false`. Com `true`, a conversa vem inteira, com o que deu errado. Ver [Ver o que deu errado](#ver-o-que-deu-errado). |
+| `include_thread_data` | `true` ou `false` | Não | Padrão `false`. Com `true`, a resposta traz `thread`: propriedades e tags de conversa, coluna e resumo daquela conversa. Ver [Dados da conversa](#dados-da-conversa). |
 
 ## Quais mensagens vêm
 
@@ -196,12 +197,63 @@ Com `include_errors=true`, `limit` e `cursor` funcionam igual. Como nada é desc
 a página vem cheia até o `limit`, e a contagem é maior que sem o parâmetro.
 </Note>
 
+## Dados da conversa
+
+Propriedades e tags personalizadas têm um escopo: **contato** ou **conversa**. As de
+conversa valem só para aquele atendimento. Quando ele é encerrado, elas saem do lead e
+ficam guardadas na conversa, junto com a coluna em que ela estava e o resumo.
+
+Com `include_thread_data=true`, a resposta traz esses dados no objeto `thread`, sem
+depender do estado atual do lead:
+
+```json
+"thread": {
+  "id": "zt-thread-3kQ9xV2mB7pL1sR8tY4wZa",
+  "status": "closed",
+  "created_at": "2026-11-01T10:00:00.000+00:00",
+  "closed_at": "2026-11-03T18:00:00.000+00:00",
+  "properties": [
+    { "slug": "procedimento", "name": "Procedimento", "value": "Clareamento" }
+  ],
+  "tags": [
+    { "id": "b2c1d0e9-0000-4000-8000-000000000007", "name": "Orçamento enviado", "color": "#F97316" }
+  ],
+  "column": { "id": "c0l00000-0000-4000-8000-000000000009", "name": "Fechado" },
+  "summary": "Pediu orçamento de clareamento e fechou em 3x."
+}
+```
+
+| Campo | Conversa aberta (`status: "open"`) | Conversa encerrada (`status: "closed"`) |
+|---|---|---|
+| `properties` | As propriedades de escopo conversa que o lead tem agora. | As que ele tinha no encerramento. |
+| `tags` | As tags de escopo conversa que o lead tem agora. | As que ele tinha no encerramento. |
+| `column` | A coluna atual do lead. | A coluna em que a conversa estava ao ser encerrada. |
+| `summary` | O resumo, se já houver. | O resumo da conversa, se houver. |
+
+- Só entra o que é de **conversa**. Propriedades e tags de contato continuam em `lead`
+  (`metadata` e `current_tags`), que não muda com o parâmetro.
+- Conversa encerrada antes de a Zatten guardar esses dados vem com `properties`, `tags`
+  e `column` iguais a `null`: não foi registrado, o que é diferente de lista vazia.
+- Com `llm_format=true`, os dados entram no texto, numa seção `Conversation data`
+  antes do histórico.
+- `thread` vem igual em todas as páginas do `cursor`.
+
+```bash
+# Uma conversa encerrada, com os dados dela
+curl -G "https://api.zatten.com/api/v1/messages/history" \
+  -H "x-api-key: $ZATTEN_API_KEY" \
+  --data-urlencode "leadNumber=5511999998888" \
+  --data-urlencode "thread_id=zt-thread-3kQ9xV2mB7pL1sR8tY4wZa" \
+  --data-urlencode "llm_format=false" \
+  --data-urlencode "include_thread_data=true"
+```
+
 ## Erros
 
 | Código | `error` | Causa |
 |---|---|---|
 | 400 | `Phone number is required` / `Invalid phone number` | Faltou `leadNumber`, ou ele tem menos de 10 ou mais de 15 caracteres. |
-| 400 | `Invalid boolean value` | `llm_format` ou `include_errors` diferente de `true`/`false`. |
+| 400 | `Invalid boolean value` | `llm_format`, `include_errors` ou `include_thread_data` diferente de `true`/`false`. |
 | 400 | `Invalid limit` / `limit must be at least 1` / `limit must be at most 500` | `limit` não é inteiro ou está fora de 1 a 500. |
 | 400 | `Invalid cursor` | O `cursor` não é um `next_cursor` devolvido pela rota. |
 | 404 | `Lead with phone number … not found` | O número não é um lead do projeto. |
@@ -264,7 +316,8 @@ done
 </Step>
 <Step title="Leia cada uma">
 Chame `GET /messages/history` com o `thread_id` de cada conversa, paginando com
-`cursor` se ela passar de 500 mensagens.
+`cursor` se ela passar de 500 mensagens. Com `include_thread_data=true`, cada uma vem
+com as propriedades, tags, coluna e resumo dela.
 </Step>
 </Steps>
 
@@ -276,6 +329,8 @@ Chame `GET /messages/history` com o `thread_id` de cada conversa, paginando com
   histórico. Para ver o que deu errado, mande `include_errors=true`.
 - **O fim é `next_cursor: null`.** Página menor que o `limit` não quer dizer que acabou.
 - **A ordem é da mais nova para a mais antiga.** Inverta antes de mostrar como chat.
+- **Em conversa encerrada, `lead` é o lead de agora.** As propriedades e tags daquela
+  conversa já saíram dele. Para vê-las, use `include_thread_data=true` e leia `thread`.
 - **Atendimento encerrado dá 404 sem `thread_id`.** O lead fica sem conversa aberta até
   falar de novo. Busque o id em `/threads`.
 - **`leadNumber` com formatação dá 400.** Mande só dígitos.

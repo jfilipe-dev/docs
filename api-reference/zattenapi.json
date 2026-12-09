@@ -513,6 +513,16 @@
               "type": "boolean",
               "default": false
             }
+          },
+          {
+            "name": "include_thread_data",
+            "in": "query",
+            "description": "Opcional, padrão `false`. Com `true`, a resposta traz `thread`: as propriedades e tags de escopo conversa, a coluna e o resumo daquela conversa. Aberta: o estado atual. Encerrada: o que foi guardado no encerramento. Com `llm_format=true`, entra no texto.",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
           }
         ],
         "responses": {
@@ -1940,7 +1950,53 @@
           "next_cursor": {
             "type": ["string", "null"],
             "description": "Cursor da próxima página (mensagens mais antigas). `null` quando a conversa acabou."
+          },
+          "thread": {
+            "$ref": "#/components/schemas/ThreadData"
           }
+        }
+      },
+      "ThreadData": {
+        "type": "object",
+        "description": "Só com `include_thread_data=true`. O estado daquela conversa.",
+        "properties": {
+          "id": { "type": "string", "description": "O `thread_id` da conversa." },
+          "status": { "type": "string", "enum": ["open", "closed"] },
+          "created_at": { "type": ["string", "null"], "format": "date-time" },
+          "closed_at": { "type": ["string", "null"], "format": "date-time" },
+          "properties": {
+            "type": ["array", "null"],
+            "description": "Propriedades de escopo conversa. `null` em conversa encerrada sem registro.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "slug": { "type": "string" },
+                "name": { "type": "string" },
+                "value": { "type": "string" }
+              }
+            }
+          },
+          "tags": {
+            "type": ["array", "null"],
+            "description": "Tags de escopo conversa. `null` em conversa encerrada sem registro.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": { "type": "string" },
+                "name": { "type": "string" },
+                "color": { "type": "string" }
+              }
+            }
+          },
+          "column": {
+            "type": ["object", "null"],
+            "description": "Aberta: a coluna atual. Encerrada: a coluna no encerramento.",
+            "properties": {
+              "id": { "type": "string" },
+              "name": { "type": "string" }
+            }
+          },
+          "summary": { "type": ["string", "null"] }
         }
       },
       "LeadThread": {
