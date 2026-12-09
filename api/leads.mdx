@@ -16,7 +16,7 @@ lead não existe no projeto da chave, toda rota daqui responde **404**
 | Método e caminho | O que faz |
 |---|---|
 | `GET /leads/{numero}` | Dados do lead |
-| `PUT /leads/{numero}` | Cria o lead se não existir, ou atualiza nome, propriedades e tags |
+| `PUT /leads/{numero}` | Cria o lead se não existir, ou atualiza nome, propriedades, tags e se é contato de teste |
 | `GET /leads/{numero}/threads` | Conversas do lead |
 | `PATCH /leads/{numero}/notes` | Escreve a anotação |
 | `PATCH /leads/{numero}/properties` | Preenche uma propriedade |
@@ -110,8 +110,9 @@ falar primeiro com o lead, envie um [template](/api/mensagens).
 | `name` | string ou null | Não | Até 255 caracteres. Ausente não mexe no nome; `null` ou `""` apaga o nome. |
 | `properties` | objeto `{ slug: valor }` | Não | Várias propriedades de uma vez, pelo **slug**. Número e booleano viram texto. `null` ou `""` **apaga** o valor. As regras de cada tipo valem (lista fechada, número; ver abaixo). |
 | `tags` | `{ "mode": "add" \| "replace", "ids": [...] }` | Não | Pelo **id** (de `GET /tags`); `ids` é obrigatório quando `tags` vem, e ids repetidos contam uma vez. `add` (padrão) acrescenta e não tira nenhuma; `replace` deixa o lead só com essas tags (`"replace"` com `ids: []` tira todas). |
+| `is_test` | boolean | Não | Marca o lead como **contato de teste**: no modo implantação, só contatos de teste recebem a IA, os fluxos e os follow-ups. Ausente, o lead novo nasce como não-teste (`false`) e o que já existe fica como está; `true` marca e `false` desmarca. |
 
-Campo fora desses três dá 400. Corpo vazio (`{}`) cria o lead só com o número, ou não
+Campo fora desses quatro dá 400. Corpo vazio (`{}`) cria o lead só com o número, ou não
 faz nada se ele já existe. O número segue as mesmas regras das outras rotas: só
 dígitos, com DDI, de 10 a 15 dígitos.
 
@@ -406,7 +407,7 @@ mesmo evento, ou o fluxo roda duas vezes. Para agendar automações, chame
 [`/automations/trigger`](/api/automacoes) (só na conexão oficial).
 
 <Visibility for="agents">
-- PUT lead → 201 (criou) / 200 (existia, ou criado em paralelo por outra chamada) `{created, lead: {id, number, name}, properties: {updated, removed, unchanged}, tags: {added, removed, current}}`. Corpo `.strict()`: `name?: string|null` (≤255), `properties?: {slug: string|number|boolean|null}`, `tags?: {mode?: "add"|"replace", ids: string[]}`. Valores viram `String(v).trim()`; `""` e `null` apagam. NUMBER: `^-?\d+(\.\d+)?$`. ENUM/FLOAT_ENUM: `value` exato da opção (grava também o id da opção). Número JSON fora de ±2^53−1 ou em notação científica → 400. Tudo validado antes de escrever (400/404 sem efeito). Falha depois de escrever → 500 (propriedades) ou 502 `Failed to apply tags`, com `{error, result}`; repetir o PUT completa. Criado → webhook `LEAD_CREATED` + `lead.created` (`trigger.source = "upsert"`), sem `await`, mesmo com 500/502. Lead nasce sem thread; `lead.first_message` sai na primeira mensagem do cliente.
+- PUT lead → 201 (criou) / 200 (existia, ou criado em paralelo por outra chamada) `{created, lead: {id, number, name}, properties: {updated, removed, unchanged}, tags: {added, removed, current}}`. Corpo `.strict()`: `name?: string|null` (≤255), `properties?: {slug: string|number|boolean|null}`, `tags?: {mode?: "add"|"replace", ids: string[]}`, `is_test?: boolean` (grava `lead.ai_allowed`; ausente = novo nasce false, existente não muda). Valores viram `String(v).trim()`; `""` e `null` apagam. NUMBER: `^-?\d+(\.\d+)?$`. ENUM/FLOAT_ENUM: `value` exato da opção (grava também o id da opção). Número JSON fora de ±2^53−1 ou em notação científica → 400. Tudo validado antes de escrever (400/404 sem efeito). Falha depois de escrever → 500 (propriedades) ou 502 `Failed to apply tags`, com `{error, result}`; repetir o PUT completa. Criado → webhook `LEAD_CREATED` + `lead.created` (`trigger.source = "upsert"`), sem `await`, mesmo com 500/502. Lead nasce sem thread; `lead.first_message` sai na primeira mensagem do cliente.
 - GET lead → `{lead: {id, name?, phone, ai_status: "active"|"inactive", kanban_column?: {id,name}, current_tags?: [{id,name}], metadata?: {slug: value}, annotation?, assigned_to_user?: {id,name}, assigned_to_team?: {id,name}, created_at}}`. Campos `undefined` são omitidos.
 - `ai_status: "inactive"` = `ai_response_block_until` no futuro (pausada ou desligada).
 - threads → `{threads: [{thread_id, created_at, closed_at|null}]}`, ordem `created_at` desc.
