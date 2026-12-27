@@ -1,0 +1,181 @@
+---
+title: "Agenda"
+description: "Crie agendas com horário de funcionamento, vagas e dias bloqueados, deixe o agente e a equipe marcarem eventos e envie lembretes por template."
+keywords: ["agenda", "agendamento", "calendário", "evento", "horário de funcionamento", "bloquear dia", "lembrete", "marcar horário", "update_agenda", "agenda_types"]
+---
+
+<Visibility for="agents">
+**Quando ler esta página:** quando for criar ou configurar a agenda do CRM (horário de funcionamento, duração, vagas, antecedência, dias bloqueados, lembretes), pelo painel ou pelo MCP, dar ao agente as ações de agenda, ou explicar o que acontece ao marcar, remarcar e cancelar um evento.
+</Visibility>
+
+A **agenda** é o calendário do projeto dentro do CRM. Você cria uma agenda para cada tipo de compromisso ("Visita", "Exame", "Avaliação"), com regras próprias, e tanto o **agente** quanto a **equipe** marcam eventos nela. Não precisa de Google Agenda nem de outro sistema.
+
+Se o cliente final já trabalha em outra agenda e quer continuar nela, veja [os outros caminhos](/playbooks/agendamento).
+
+## Onde fica no painel
+
+Menu **Agenda** (`/crm/agenda`), nas visões de **Mês**, **Semana** e **Dia**.
+
+- **Configurar agendas:** criar, editar, desativar e apagar agendas.
+- **Bloquear dias:** fechar um período em uma ou mais agendas. Para um dia só, clique no próprio dia no calendário.
+- **Novo evento:** marcar um horário vago para uma pessoa.
+
+Qualquer papel marca, remarca e apaga eventos. Criar, editar, bloquear e apagar **agendas** é de Gestor para cima. Veja [Papéis e permissões](/produto/papeis-e-permissoes).
+
+## Como configurar
+
+| Aba | Campo | O que faz |
+|---|---|---|
+| **Geral** | **Nome** e **Cor** | Como a agenda aparece no calendário e para o agente. O nome não se repete no projeto. |
+| **Geral** | **Quando o agente deve usar** | Ajuda o agente a escolher entre as agendas. Ex.: "primeira consulta de quem ainda não é paciente". |
+| **Geral** | **Duração** | O tamanho de cada horário: 10, 15, 20, 30, 40, 45, 60, 90 ou 120 minutos. |
+| **Geral** | **Vagas por horário** | Quantos eventos cabem no mesmo horário (1 a 100). |
+| **Geral** | **Antecedência mínima** | Quanto tempo antes, no mínimo, dá para marcar. |
+| **Geral** | **Agenda ativa** | Desativada, ninguém marca eventos novos. Os já marcados continuam. |
+| **Horários** | **Horário de funcionamento** | Os dias e as janelas de cada dia, com o fuso. Os horários vagos saem daqui. |
+| **Lembretes** | Até 5 por agenda | Templates enviados antes de cada evento. |
+
+## Marcar um evento
+
+Só aparecem horários **vagos**: dentro do funcionamento, com vaga, fora dos dias bloqueados e respeitando a antecedência.
+
+- **Todo evento novo fica ligado a um contato do CRM.** Em **Outra pessoa**, informe nome e telefone: o contato é criado na coluna escolhida, sem disparar automações, e o evento entra nele. Se o telefone já existir, a Zatten usa o contato existente.
+- **Um agendamento futuro por contato em cada agenda.** A mesma pessoa pode ter uma visita e um exame marcados, mas não duas visitas futuras. Vale para o agente e para a equipe.
+- **No painel, um evento marcado só muda de dia, hora e observações.** Para trocar a pessoa ou a agenda, apague e crie outro.
+
+## Bloquear dias
+
+Dia bloqueado não recebe evento novo, e o agente para de oferecê-lo na hora. Serve para feriado, férias ou inauguração: bloqueie de hoje até a véspera, e o agente já oferece a primeira data depois disso.
+
+**Bloquear não apaga eventos.** Quem já estava marcado no período continua marcado: avise a pessoa e remarque ou apague pelo painel.
+
+## Lembretes
+
+Cada lembrete é um [template](/produto/templates-whatsapp) e o momento do envio:
+
+- **minutos ou horas antes** do evento (até 1.440 minutos ou 720 horas); ou
+- **dias antes, num horário fixo** (até 60 dias). Zero dias é "no próprio dia".
+
+Cada agenda cria duas [propriedades](/produto/propriedades) no contato, que só ela preenche. Use-as no texto do template:
+
+| Propriedade | Exemplo de valor |
+|---|---|
+| `{{agendamento_visita_data}}` | 05/01/2027 |
+| `{{agendamento_visita_hora}}` | 09:00 |
+
+O trecho do meio (`visita`) vem do nome da agenda na criação e **não muda** se ela for renomeada, para não quebrar templates aprovados.
+
+| O que acontece | O que a Zatten faz com os lembretes |
+|---|---|
+| Evento marcado | Preenche a data e a hora no contato e agenda os envios. |
+| Dia ou hora mudou | Cancela os antigos e agenda de novo, com os valores novos. |
+| Só a observação mudou | Nada. |
+| Evento apagado | Cancela os envios. |
+| Lembretes da agenda mudaram | Refaz os envios dos eventos futuros já marcados. |
+
+Lembrete cujo momento já passou não sai: num evento marcado para daqui a 1 hora, o de "2 horas antes" é ignorado. Se um lembrete falhar, o evento continua marcado e a tela avisa.
+
+## O agente na agenda
+
+No editor do agente, adicione o pacote **Agendamento completo**: ele traz as cinco ações e uma skill com o roteiro de marcar, remarcar e cancelar, que você edita à vontade. As ações também entram uma a uma. Veja [Ações da Zatten](/engenharia-de-ia/tools/acoes-da-zatten#agenda).
+
+O agente só vê e altera os eventos **do lead com quem está falando**, inclusive os marcados pela equipe. Um horário ocupado por outra pessoa apenas não aparece.
+
+## Pelo MCP
+
+Quase toda a configuração da agenda é feita pelo assistente de IA:
+
+| O que pedir | Ferramenta |
+|---|---|
+| Ver as agendas, com horários, bloqueios e lembretes | `get_template` (bloco `agenda_types`) |
+| Criar uma agenda | `update_template` |
+| Mudar horário de funcionamento, fuso, duração, vagas, antecedência, descrição ou cor | `update_template` |
+| Ativar ou desativar | `update_template` (`is_active`) |
+| Criar, trocar ou tirar lembretes | `update_template` (`reminders`) |
+| Criar o template do lembrete | `update_template` (`meta_templates` ou `zapster_templates`) |
+| Bloquear ou liberar dias e períodos, em uma ou várias agendas | `update_agenda` |
+| Renomear uma agenda | `update_agenda` |
+| Dar as ações de agenda ao agente | `update_template` (bloco `langchain`); depois, uma pessoa publica |
+| Levar as agendas para outro projeto | `create_project`, duplicando |
+
+**Só pelo painel:** ver, marcar, remarcar e apagar **eventos**, e apagar uma agenda. Os eventos são compromissos de pessoas: não aparecem no template e não vão para a cópia de um projeto.
+
+Exemplos de pedido:
+
+```text
+Crie a agenda "Visita" na Clínica Sol: segunda a sexta, das 9h às 12h e das 13h às
+18h, visitas de 40 minutos, uma pessoa por vez.
+
+A clínica inaugura dia 1º de março. Bloqueie todas as agendas de hoje até 28 de
+fevereiro.
+
+Na agenda "Visita", mande o template lembrete_visita um dia antes, às 9h, e de novo
+2 horas antes.
+```
+
+<Visibility for="agents">
+- Criar uma agenda:
+
+```json
+{
+  "agenda_types": [
+    {
+      "name": "Visita",
+      "description": "Primeira visita de quem ainda não é cliente",
+      "color": "#6366F1",
+      "timezone": "America/Sao_Paulo",
+      "slot_minutes": 40,
+      "capacity": 1,
+      "min_notice_slots": 1,
+      "days": {
+        "monday": [{ "start": "09:00", "end": "12:00" }, { "start": "13:00", "end": "18:00" }],
+        "tuesday": [{ "start": "09:00", "end": "12:00" }, { "start": "13:00", "end": "18:00" }]
+      },
+      "reminders": [
+        { "template_name": "lembrete_visita", "language_code": "pt_BR", "amount": 1, "unit": "days", "time": "09:00" },
+        { "template_name": "lembrete_visita", "language_code": "pt_BR", "amount": 2, "unit": "hours" }
+      ]
+    }
+  ]
+}
+```
+
+- A chave é o `name`: nome novo cria **outra** agenda. Para renomear, `update_agenda` com `new_name`.
+- `days`, `blocked_dates` e `reminders` valem **por inteiro**. Para mudar só a terça, devolva a semana toda. Para bloquear, prefira `update_agenda`, que não exige reenviar as datas.
+- A agenda nasce **ativa**. Sem `days`, fica fechada, mas o agente que tem as ações já a oferece. Para preparar com calma, crie com `is_active: false`.
+- `min_notice_slots` é em **horários**, não em minutos: com `slot_minutes: 40`, `2` são 80 minutos.
+- Mudar `reminders` ou `timezone` refaz os envios de quem já está marcado: é mensagem para cliente real, confirme antes. Cada escrita refaz até 40 eventos; se sobrar, uma nota pede para salvar a agenda no painel.
+- Confira o template antes: `meta_templates` precisa estar `APPROVED`. Template inexistente vira nota, e nada é enviado.
+- Campos completos em [Referência do template](/trabalhar-com-ia/referencia-do-template#agenda_types) e a ferramenta em [update_agenda](/trabalhar-com-ia/mcp-ferramentas#update_agenda).
+</Visibility>
+
+## Armadilhas
+
+- **Apagar uma agenda** leva junto os eventos, as duas propriedades e os valores delas nos contatos. Para só parar de receber, desative.
+- **Mudar o horário de funcionamento não mexe nos eventos já marcados**, mesmo os que ficaram fora do horário novo.
+- **Template não aprovado não sai.** Na conexão oficial, espere o `APPROVED` antes de contar com o lembrete.
+- **Variável de outra agenda no template** sai com a data errada ou vazia. Cada agenda tem as suas.
+- **Não some o lembrete da agenda com a ação Agendar mensagem.** O lead receberia os dois.
+- **Apagar o contato no CRM não apaga o evento.** Ele continua ocupando o horário, sem vínculo, até alguém apagá-lo.
+
+## Perguntas frequentes
+
+<AccordionGroup>
+<Accordion title="Por que um dia não deixa marcar?">
+Ele está fechado no horário de funcionamento, bloqueado, já passou ou não tem mais vaga respeitando a antecedência mínima.
+</Accordion>
+<Accordion title="O agente encontra a data mais próxima sozinho?">
+Sim. Sem uma data na conversa, ele busca a partir de hoje. Se o período não tiver vaga, recebe o próximo dia com horário, mesmo meses à frente.
+</Accordion>
+<Accordion title="A agenda sincroniza com o Google Agenda?">
+Não. São agendas separadas. Se o cliente final usa o Google Agenda, siga o [playbook de agendamento](/playbooks/agendamento).
+</Accordion>
+</AccordionGroup>
+
+## Para saber mais
+
+- [Playbook de agendamento](/playbooks/agendamento)
+- [Ações da Zatten](/engenharia-de-ia/tools/acoes-da-zatten#agenda)
+- [Templates do WhatsApp](/produto/templates-whatsapp)
+- [Propriedades personalizadas](/produto/propriedades)
+- Termos para buscar: "calendário", "booking", "appointment reminder", "bloquear agenda".
