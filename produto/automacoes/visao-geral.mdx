@@ -21,7 +21,7 @@ Automações são regras que agem sozinhas sobre o lead: mandam mensagem depois 
 | **Ações personalizadas** | Botões no lead que chamam um endereço HTTP. Veja [Ações personalizadas](/produto/automacoes/acoes-personalizadas). | Admin e editor |
 | **Mensagens rápidas** | Textos e mídias prontos para o humano mandar com `/comando`. Veja [Mensagens rápidas](/produto/mensagens-rapidas). | Admin, editor e gestor |
 
-O gestor só vê a aba **Mensagens rápidas**. O visualizador não acessa Automações.
+Por padrão, o gestor só vê a aba **Mensagens rápidas** e o visualizador não acessa Automações. Um admin pode liberar as automações para um gestor, ou as mensagens rápidas para um visualizador ([Ajustes por pessoa](/produto/papeis-e-permissoes#ajustes-por-pessoa)).
 
 ## Os 7 tipos nativos
 
@@ -94,7 +94,7 @@ Regras comuns: automação criada pelo MCP nasce **desligada** quando `status` n
 
 ## Armadilhas
 
-- **Gestor não configura automações nativas.** Se o cliente final precisa mexer em follow-up ou webhooks, o papel é editor.
+- **Gestor não configura automações nativas.** Se o cliente final precisa mexer em follow-up ou webhooks, ligue **Automações** para essa pessoa em [Ajustes por pessoa](/produto/papeis-e-permissoes#ajustes-por-pessoa).
 - **Trocar a conexão para não oficial não apaga reengajamentos e conversões.** Os tipos só somem da tela de criação. Desligue os que ficaram.
 - **Ações em massa no CRM não disparam automações.** Mudar coluna ou tags de vários leads de uma vez não agenda follow-up, não envia webhooks de Kanban e tags e não informa conversões.
 - **Não há tela de agendamentos.** O painel não mostra quais follow-ups estão na fila de um lead. Para saber se algo saiu, olhe a conversa do lead e os [Logs](/produto/logs).
