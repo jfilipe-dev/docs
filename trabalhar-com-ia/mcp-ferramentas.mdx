@@ -26,9 +26,9 @@ dentro do alcance da conexão criada no painel.
 | `test_agent` | Manda uma mensagem ao agente de IA e devolve a resposta e as tools chamadas | Sim (as tools do agente executam) |
 | `find_contacts` | Procura contatos por nome, número, coluna, tag ou data | Não |
 | `get_metrics` | Os números do projeto num mês, os mesmos da tela de Métricas | Não |
-| `list_members` | Mostra os membros: papel, projetos e departamentos, e quem recebe leads | Não |
+| `list_members` | Mostra os membros: papel, permissões, projetos e departamentos, e quem recebe leads | Não |
 | `create_member` | Cria um membro (login com senha e papel) | Sim |
-| `update_member_access` | Muda papel, senha, projetos e departamentos de um membro | Sim |
+| `update_member_access` | Muda papel, permissões, senha, projetos e departamentos de um membro | Sim |
 | `get_white_label` | Mostra a marca, o endereço do painel e o domínio da conta | Não |
 | `send_feedback` | Conta à Zatten como terminou a tarefa | Só o registro |
 
@@ -755,7 +755,7 @@ Resposta:
 
 ## list_members
 
-Os membros da conta: nome, e-mail, papel, os projetos que cada um vê e os
+Os membros da conta: nome, e-mail, papel, o que cada um pode mexer, os projetos que cada um vê e os
 **departamentos** em que está, com se **recebe os leads** de cada um. Para
 diagnosticar acesso ("por que a Ana não vê o projeto da clínica?", "quem recebe os
 leads do Comercial?") e para ler antes de mudar.
@@ -772,6 +772,13 @@ Resposta:
       "email": "ana@agencia.com",
       "role": "gestor",
       "status": "active",
+      "permissions": {
+        "canManageColumns": false, "canManageTags": true, "canManageProperties": true,
+        "canManageMetrics": false, "canImportExport": true, "canManageDepartments": true,
+        "canManageCampaigns": true, "canManageQuickMessages": true, "canManageAutomations": true,
+        "canManageWhatsapp": true, "canManageIntegrations": true, "canToggleAgentStatus": true
+      },
+      "customized_permissions": ["canManageAutomations"],
       "projects": [ { "id": "uuid", "name": "Clínica Sorriso" } ],
       "departments": [
         { "project_id": "uuid", "project_name": "Clínica Sorriso", "name": "Comercial", "receives_leads": true }
@@ -783,6 +790,8 @@ Resposta:
       "email": "joao@agencia.com",
       "role": "admin",
       "status": "active",
+      "permissions": "pode tudo",
+      "customized_permissions": [],
       "projects": "todos os projetos da conta",
       "departments": []
     }
@@ -790,6 +799,9 @@ Resposta:
   "notes": ["`departments` diz em quais departamentos o membro está e se recebe os leads de cada um. …"]
 }
 ```
+
+`permissions` traz só o que se aplica ao papel, com o valor que vale hoje.
+`customized_permissions` lista o que foge do padrão do papel.
 
 Admin vê todos os projetos. Os outros papéis veem os liberados no acesso do
 membro. Numa conexão restrita a alguns projetos, as listas mostram só esses.
@@ -802,9 +814,14 @@ Gerenciar Acessos** ([Usuários e permissões](/comecar/equipe-e-permissoes)).
 
 - `create_member` cria o login com **nome, e-mail, senha e papel** (Gestor, Editor
   ou Visualizador). O membro **nasce sem projetos**.
-- `update_member_access` muda, pelo e-mail, o **papel**, o **nome**, a **senha**,
+- `update_member_access` muda, pelo e-mail, o **papel**, as **permissões**, o **nome**, a **senha**,
   os **projetos** e os **departamentos** de um membro. **Só muda o que vier**:
   projeto ou departamento que não está no pedido fica como está.
+- **Permissões são por pessoa**, em cima do papel: `true` libera, `false` tira, e o que
+  não vier fica como está. **Trocar o papel zera os ajustes** e a pessoa recomeça do
+  padrão do papel novo (com os ajustes do mesmo pedido, se houver). Configurar o agente e
+  ver as conversas de todos só mudam pelo papel. O padrão de cada um está em
+  [Ajustes por pessoa](/produto/papeis-e-permissoes#ajustes-por-pessoa).
 - **"Recebe leads" é por departamento**, não do membro: a mesma pessoa pode receber
   no Comercial e não no Suporte.
 - **Entrar num departamento libera o projeto.** Tirar o projeto
@@ -818,7 +835,9 @@ Gerenciar Acessos** ([Usuários e permissões](/comecar/equipe-e-permissoes)).
 - o departamento não existe no projeto (a recusa lista os que existem);
 - o membro tem **leads atribuídos** num departamento de onde sairia;
 - o departamento **ficaria sem ninguém recebendo leads**;
-- o projeto chegou ao **limite de usuários do plano**.
+- o projeto chegou ao **limite de usuários do plano**;
+- a permissão **não se aplica ao papel** (campanhas para um Visualizador, por exemplo). A
+  recusa lista as que dá para ajustar.
 
 **Só no painel:** criar ou promover **Admin**, trocar papel ou senha de um Admin, e
 **remover** um membro da conta. Departamento novo se cria pelo `update_template`
@@ -842,7 +861,8 @@ E-mail que já é membro, ou que tem login em outra conta, é recusado.
 ```json
 {
   "email": "ana@cliente.com",
-  "role": "editor",
+  "role": "gestor",
+  "permissions": { "canManageAutomations": true, "canToggleAgentStatus": false },
   "projects": [
     {
       "project_id": "uuid",
@@ -857,6 +877,23 @@ E-mail que já é membro, ou que tem login em outra conta, é recusado.
 }
 ```
 
+- `permissions` aceita estas chaves:
+
+| Chave | Permissão | Dá para ajustar em |
+|---|---|---|
+| `canManageColumns` | Colunas do funil | Editor, Gestor, Visualizador |
+| `canManageTags` | Tags | Editor, Gestor, Visualizador |
+| `canManageProperties` | Propriedades | Editor, Gestor, Visualizador |
+| `canManageMetrics` | Métricas do funil | Editor, Gestor, Visualizador |
+| `canImportExport` | Importar e exportar contatos | Editor, Gestor |
+| `canManageDepartments` | Departamentos | Editor, Gestor, Visualizador |
+| `canManageCampaigns` | Campanhas | Editor, Gestor |
+| `canManageQuickMessages` | Mensagens rápidas | Editor, Gestor, Visualizador |
+| `canManageAutomations` | Automações | Editor, Gestor |
+| `canManageWhatsapp` | WhatsApp: conexão e templates | Editor, Gestor, Visualizador |
+| `canManageIntegrations` | Integrações | Editor, Gestor, Visualizador |
+| `canToggleAgentStatus` | Ligar e desligar o agente | Gestor |
+
 - Por projeto: `access` ausente = liberar; `false` = tirar.
 - Por departamento: `member` ausente = colocar; `false` = tirar.
   `receives_leads` ausente não mexe; ao entrar, o padrão é `true`.
@@ -869,7 +906,7 @@ Resposta:
 {
   "member": { "…": "formato do list_members, já com o acesso novo" },
   "changes": {
-    "role_changed": true, "name_changed": false, "password_changed": false,
+    "role_changed": true, "permissions_changed": true, "name_changed": false, "password_changed": false,
     "projects_added": 0, "projects_removed": 1,
     "departments_joined": 0, "departments_left": 1, "receives_leads_changed": 1
   },

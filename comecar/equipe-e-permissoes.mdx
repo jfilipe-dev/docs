@@ -16,10 +16,10 @@ Em **Configurações → Gerenciar Acessos**, crie o usuário. A tela de criaç�
 
 <Steps>
 <Step title="Dados e papel">
-Nome, e-mail, senha e papel. A conta é criada na hora, já confirmada.
+Nome, e-mail, senha e papel. Se precisar, abra **Ajustar permissões** para liberar ou tirar algo só dessa pessoa.
 </Step>
 <Step title="Organizações e projetos">
-Quais organizações e quais projetos a pessoa enxerga. O admin vê tudo, sempre.
+Quais organizações e quais projetos a pessoa enxerga. O admin vê tudo, sempre. A conta é criada ao concluir este passo, já confirmada.
 </Step>
 <Step title="Departamentos">
 Em quais departamentos de cada projeto a pessoa atende (recebe leads e aparece no rodízio).
@@ -30,7 +30,7 @@ Em quais departamentos de cada projeto a pessoa atende (recebe leads e aparece n
 
 ### Pelo assistente de IA
 
-Com o [Zatten-OS](/trabalhar-com-ia/visao-geral), o assistente faz o mesmo pelo MCP: cria o membro com a senha que você escolher, dá o papel e coloca nos projetos e departamentos, dizendo em cada um se a pessoa recebe leads. Ele mostra o plano e espera o seu "sim" antes. Criar ou promover Admin e remover um membro continuam no painel. Veja [as ferramentas](/trabalhar-com-ia/mcp-ferramentas#create_member-e-update_member_access).
+Com o [Zatten-OS](/trabalhar-com-ia/visao-geral), o assistente faz o mesmo pelo MCP: cria o membro com a senha que você escolher, dá o papel, ajusta permissões e coloca nos projetos e departamentos, dizendo em cada um se a pessoa recebe leads. Ele mostra o plano e espera o seu "sim" antes. Criar ou promover Admin e remover um membro continuam no painel. Veja [as ferramentas](/trabalhar-com-ia/mcp-ferramentas#create_member-e-update_member_access).
 
 ## Os quatro papéis
 
@@ -38,10 +38,12 @@ Com o [Zatten-OS](/trabalhar-com-ia/visao-geral), o assistente faz o mesmo pelo 
 |---|---|---|
 | **Admin** | O dono da agência. É quem criou a conta. | Vê e faz tudo: assinatura, marca, domínio, projetos, ferramentas de IA (MCP). |
 | **Editor** | Quem configura projetos na agência. | Configura o agente, as automações, o WhatsApp, as chaves de API e os logs. Não vê assinatura, marca nem domínio. |
-| **Gestor** | O gerente da operação, muitas vezes do cliente final. | Opera CRM, campanhas, templates, conexão do WhatsApp e departamentos. Responde as informações do agente que a agência liberou para ele. Não vê nem edita o prompt, as automações e as chaves de API, e não conecta integrações. |
+| **Gestor** | O gerente da operação, muitas vezes do cliente final. | Opera CRM, campanhas, templates, conexão do WhatsApp e departamentos. Responde as informações do agente que a agência liberou para ele. Conecta integrações. Não vê nem edita o prompt, as automações e as chaves de API. |
 | **Visualizador** | O atendente. | Vê só os leads atribuídos a ele (em Conversas e em Contatos) e as métricas. |
 
 ### O que cada papel vê
+
+Este é o padrão. Dá para mudar parte dele [para uma pessoa só](#ajustes-de-uma-pessoa).
 
 | Área do painel | Admin | Editor | Gestor | Visualizador |
 |---|---|---|---|---|
@@ -52,14 +54,25 @@ Com o [Zatten-OS](/trabalhar-com-ia/visao-geral), o assistente faz o mesmo pelo 
 | Agente: ligar e desligar | Sim | Sim | Sim | Não |
 | WhatsApp (conexão e templates) | Sim | Sim | Sim | Não |
 | Automações | Todas as abas | Todas as abas | Só **Mensagens rápidas** | Não |
-| Integrações (conectar, listar, desconectar) | Sim | Sim | Não (vê o menu, mas não usa) | Não |
+| Integrações (conectar, listar, desconectar) | Sim | Sim | Sim | Não |
 | Conversas e Contatos | Todos os leads | Todos os leads | Todos os leads | Só os leads atribuídos a ele |
-| Funil (colunas), tags e propriedades: criar, editar, excluir | Sim | Sim | Sim | Sim |
+| Colunas do funil: criar, editar, excluir | Sim | Sim | Não | Não |
+| Tags e propriedades: criar e editar | Sim | Sim | Sim | Sim |
 | Métricas | Sim | Sim | Sim | Sim |
 | Departamentos e Campanhas | Sim | Sim | Sim | Não |
 | Logs e API Keys | Sim | Sim | Não | Não |
 | Assinatura | Sim (no endereço principal) | Não | Não | Não |
 | Trocar a conexão de projeto, excluir projeto | Sim | Não | Não | Não |
+
+### Ajustes de uma pessoa
+
+Quando o papel quase serve, um Admin ajusta só aquela pessoa em **Gerenciar Acessos → Ajustar permissões**. Exemplos:
+
+- um **Visualizador** que também conecta o WhatsApp ou mexe nas colunas do funil;
+- um **Gestor** que também vê as automações;
+- um **Gestor** que não liga nem desliga o agente.
+
+Configurar o agente é sempre do Editor, e ver as conversas de todos, do Editor e do Gestor: isso só muda trocando o papel. Trocar o papel volta as permissões ao padrão do papel novo. A lista completa está em [Ajustes por pessoa](/produto/papeis-e-permissoes#ajustes-por-pessoa).
 
 ### Abas de Configurações por papel
 
@@ -97,9 +110,8 @@ Ao colocar no departamento uma pessoa que passaria do limite, a Zatten recusa. P
 - **Não dá para adicionar um e-mail que já existe na Zatten.** Uma pessoa que já tem acesso em outra conta precisa de outro e-mail nesta.
 - **Esquecer o passo de departamentos** deixa a pessoa sem receber leads, mesmo vendo o projeto.
 - **Visualizador sem departamento** não vê lead nenhum, nem em Conversas nem em Contatos, porque só vê os atribuídos a ele.
-- **Funil, tags e propriedades não têm trava por papel.** Qualquer pessoa que abre **Contatos**, inclusive o Visualizador, consegue criar, editar e excluir colunas, tags e propriedades. Se o cliente final não pode mexer na estrutura, combine isso com a equipe dele.
-- **Gestor vê o menu Integrações, mas não usa.** Listar e conectar integrações exige Admin ou Editor.
-- **Gestor não acessa as automações nativas.** Se o cliente final precisa mexer em follow-up ou webhooks, o papel é Editor.
+- **Tags e propriedades vêm liberadas para todos**, inclusive o Visualizador. Se o cliente final não pode mexer na estrutura, desligue as duas em **Ajustar permissões**.
+- **Gestor não acessa as automações nativas.** Se o cliente final precisa mexer em follow-up ou webhooks, ligue **Automações** para ele em **Ajustar permissões**.
 
 ## Vídeo
 

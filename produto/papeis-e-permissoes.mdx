@@ -5,12 +5,15 @@ keywords: ["papéis", "permissões", "Admin", "Editor", "Gestor", "Visualizador"
 ---
 
 <Visibility for="agents">
-**Quando ler esta página:** quando precisar saber exatamente o que Admin, Editor, Gestor e Visualizador veem e podem fazer em cada tela do painel, e quais ações têm trava por papel.
+**Quando ler esta página:** quando precisar saber exatamente o que Admin, Editor, Gestor e Visualizador veem e podem fazer em cada tela do painel, quais ações têm trava por papel e quais permissões dá para ajustar por pessoa.
 </Visibility>
 
 Esta é a matriz completa dos quatro papéis, tela a tela e ação a ação. Para criar
 acessos, escolher o papel certo e dar acesso ao cliente final, leia antes
 [Montar a equipe: usuários e permissões](/comecar/equipe-e-permissoes).
+
+As tabelas mostram o **padrão** de cada papel. Um Admin pode liberar ou tirar parte
+disso de uma pessoa só: veja [Ajustes por pessoa](#ajustes-por-pessoa).
 
 Legenda: **Sim** pode; **Não** não vê ou não pode; **Ver** só consulta; **Próprios**
 só os leads atribuídos à pessoa.
@@ -22,6 +25,7 @@ só os leads atribuídos à pessoa.
 | Aba **Conta** (perfil e senha próprios) | Sim | Sim | Sim | Sim |
 | Aba **Gerenciar Acessos**: criar acesso | Editor, Gestor, Visualizador | Só Visualizador | Só Visualizador | Não |
 | Remover acesso de Editor ou Gestor | Sim | Não | Não | Não |
+| Ajustar as permissões de uma pessoa | Sim | Não | Não | Não |
 | Aba **Apps** (mini-apps) | Sim | Sim | Não | Não |
 | Abas **Projetos**, **Minha Empresa**, **Domínios Customizados** | Sim | Não | Não | Não |
 | Aba **Conectar ferramentas de IA** (token do MCP) | Sim | Não | Não | Não |
@@ -73,7 +77,7 @@ devem usá-lo: deixe a criação com quem configura projetos.
 | Trigger Flow | Sim | Sim | Não | Não |
 | Ações personalizadas | Sim | Sim | Não | Não |
 | Mensagens rápidas | Sim | Sim | Sim | Não |
-| Integrações: conectar, listar, desconectar | Sim | Sim | Não (vê o menu) | Não |
+| Integrações: conectar, listar, desconectar | Sim | Sim | Sim | Não |
 
 ## CRM
 
@@ -84,8 +88,13 @@ devem usá-lo: deixe a criação com quem configura projetos.
 | Contatos: lista e Kanban | Todos | Todos | Todos | Próprios |
 | Editar dados do lead (propriedades, notas) | Sim | Sim | Sim | Próprios |
 | Ações em massa nos contatos | Sim | Sim | Sim | Nos próprios |
-| Funil (colunas), tags e propriedades: criar, editar, excluir | Sim | Sim | Sim | Sim |
-| Importar e exportar contatos | Sim | Sim | Sim | Sim |
+| Colunas do funil: criar, editar, excluir | Sim | Sim | Não | Não |
+| Colunas do funil: reordenar | Sim | Sim | Sim | Sim |
+| Métricas do funil | Criar, editar, excluir | Criar, editar, excluir | Só criar | Não |
+| Tags: criar, editar, excluir | Sim | Sim | Sim, por **Gerenciar tags** | Sim, por **Gerenciar tags** |
+| Propriedades: criar e editar | Sim | Sim | Sim, por **Gerenciar Propriedades** | Sim, por **Gerenciar Propriedades** |
+| Abas **Tags** e **Propriedades** em Contatos | Sim | Sim | Não | Não |
+| Importar e exportar contatos | Sim | Sim | Sim | Não |
 | Departamentos: criar, editar, membros, rodízio | Sim | Sim | Sim | Não |
 | Agenda: ver, marcar, remarcar e apagar eventos | Sim | Sim | Sim | Sim; só marca para os próprios contatos |
 | Agenda: criar, editar, bloquear dias e apagar agendas | Sim | Sim | Sim | Não |
@@ -103,6 +112,41 @@ devem usá-lo: deixe a criação com quem configura projetos.
 Cada mini-app define quais papéis podem abri-lo, na conta toda ou por projeto. Veja
 [Mini-apps](/produto/mini-apps).
 
+## Ajustes por pessoa
+
+O papel é o ponto de partida. Em cima dele, um **Admin** libera ou tira permissões de
+uma pessoa, sem mudar as outras do mesmo papel: um Visualizador que também conecta o
+WhatsApp, ou um Gestor que também vê as automações.
+
+Em **Configurações → Gerenciar Acessos**, crie ou edite a pessoa e abra **Ajustar
+permissões**, embaixo do tipo de acesso. Pelo assistente de IA, é o `permissions` do
+[`update_member_access`](/trabalhar-com-ia/mcp-ferramentas#create_member-e-update_member_access).
+
+| Permissão | Editor | Gestor | Visualizador |
+|---|---|---|---|
+| Colunas do funil | Ligada | Desligada | Desligada |
+| Tags | Ligada | Ligada | Ligada |
+| Propriedades | Ligada | Ligada | Ligada |
+| Métricas do funil | Ligada | Desligada (sempre pode criar) | Desligada |
+| Importar e exportar contatos | Ligada | Ligada | Não se aplica |
+| Departamentos | Ligada | Ligada | Desligada |
+| Campanhas | Ligada | Ligada | Não se aplica |
+| Mensagens rápidas | Ligada | Ligada | Desligada |
+| Automações (nativas, Trigger Flow e ações personalizadas) | Ligada | Desligada | Não se aplica |
+| WhatsApp (conexão e templates) | Ligada | Ligada | Desligada |
+| Integrações | Ligada | Ligada | Desligada |
+| Ligar e desligar o agente | Sempre pode | Ligada | Não se aplica |
+
+- **Não se aplica** = não dá para ligar naquele papel. Importar e exportar, campanhas e
+  automações mostram contatos de outras pessoas, e o Visualizador só vê os dele.
+- **O que só muda trocando o papel:** configurar o agente (Editor), ver as conversas de
+  todos (Editor e Gestor), chaves de API, logs, mini-apps e gerenciar acessos.
+- **Trocar o papel zera os ajustes:** a pessoa recomeça do padrão do papel novo.
+- **Voltar ao padrão** desfaz os ajustes sem trocar o papel.
+- A lista de acessos mostra, embaixo do papel, o que cada pessoa tem a mais (**+**) ou a
+  menos (**−**).
+- O Admin pode tudo: não há o que ajustar nele.
+
 ## Como o acesso a projetos funciona
 
 - **Admin vê tudo**, sempre, incluindo projetos criados depois.
@@ -117,8 +161,9 @@ Cada mini-app define quais papéis podem abri-lo, na conta toda ou por projeto. 
 
 ## Pelo MCP
 
-Papéis não viajam no template, e o MCP não cria nem altera acessos — ele só os
-lê (`list_members`). O que vale para o MCP:
+Papéis e permissões não viajam no template. O MCP lê os membros (`list_members`), cria
+(`create_member`) e muda papel, permissões, projetos e departamentos
+(`update_member_access`). O que vale para o MCP:
 
 - só o **Admin** cria a conexão de IA (o token do MCP), em **Configurações → Conectar
   ferramentas de IA**;
@@ -127,14 +172,11 @@ lê (`list_members`). O que vale para o MCP:
 
 ## Armadilhas
 
-- **Funil, tags e propriedades não têm trava por papel.** Qualquer pessoa que abre
-  **Contatos** consegue criar, editar e excluir colunas, tags e propriedades, inclusive
-  o Visualizador. Se o cliente final não pode mexer na estrutura, combine isso com a
-  equipe dele.
-- **Gestor vê o menu Integrações, mas não usa.** Conectar e listar integrações exige
-  Admin ou Editor.
+- **Tags e propriedades vêm liberadas para todos**, inclusive o Visualizador. Se o cliente
+  final não pode mexer na estrutura, desligue as duas em **Ajustar permissões** de cada
+  pessoa.
 - **Gestor só vê Mensagens rápidas em Automações.** Se o cliente final precisa ajustar
-  follow-ups, o papel é Editor.
+  follow-ups, ligue **Automações** só para essa pessoa, sem transformá-la em Editor.
 - **Mover um projeto de organização pode tirar o acesso** de quem o via pela
   organização antiga. Confira em **Gerenciar Acessos**.
 - **Editor e Gestor podem não enxergar outros Editores e Gestores** na lista de
