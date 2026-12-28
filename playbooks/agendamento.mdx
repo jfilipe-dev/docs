@@ -1,14 +1,14 @@
 ---
 title: "Agendamento"
-description: "Monte um agente que marca horário pelo WhatsApp na agenda que o cliente já usa, com confirmação, lembrete, reagendamento e cancelamento."
+description: "Monte um agente que marca horário pelo WhatsApp, na agenda da Zatten ou na que o cliente já usa, com confirmação, lembrete, reagendamento e cancelamento."
 keywords: ["agendamento", "agenda", "Google Agenda", "Cal.com", "lembrete", "marcar horário", "reagendar"]
 ---
 
 <Visibility for="agents">
-**Quando ler esta página:** quando for montar um agente que marca horário no WhatsApp: qual caminho usar (app integrado, servidor MCP, tool HTTP ou link de agendamento), confirmação, lembrete por template, reagendar e cancelar, e o que medir.
+**Quando ler esta página:** quando for montar um agente que marca horário no WhatsApp: qual caminho usar (agenda da Zatten, app integrado, servidor MCP, tool HTTP ou link de agendamento), confirmação, lembrete por template, reagendar e cancelar, e o que medir.
 </Visibility>
 
-Um agente de agendamento consulta a agenda do cliente final, oferece horários, marca, confirma e manda um lembrete antes do compromisso. A Zatten não tem agenda própria: o agente conversa com a agenda que o cliente já usa (Google Agenda, Cal.com, o sistema da clínica) por uma tool, e a Zatten cuida do resto: funil, propriedades, lembrete por template e transbordo.
+Um agente de agendamento consulta a agenda, oferece horários, marca, confirma e manda um lembrete antes do compromisso. Ele pode usar a [agenda da Zatten](/produto/agenda), que já vem pronta no CRM, ou conversar por uma tool com a que o cliente já usa (Google Agenda, Cal.com, o sistema da clínica).
 
 Este playbook mostra qual caminho escolher, as peças do projeto e o passo a passo.
 
@@ -18,6 +18,7 @@ Comece por esta pergunta: **onde a agenda do cliente final mora hoje?**
 
 | Caminho | Quando usar | O agente marca sozinho? | Esforço |
 |---|---|---|---|
+| **[Agenda da Zatten](/produto/agenda)** | O cliente não tem agenda digital, ou aceita usar a do CRM. | Sim | Muito baixo: criar a agenda e adicionar o pacote **Agendamento completo**. Os lembretes já vêm juntos. |
 | **[App integrado](/engenharia-de-ia/tools/integracoes)** (Google Agenda, Cal.com e outros apps de Integrações) | A agenda está num app que aparece em **Integrações**. | Sim | Baixo: conectar a conta e marcar as ações. |
 | **[Servidor MCP](/engenharia-de-ia/tools/mcp)** | O sistema de agenda publica um servidor MCP pronto. | Sim | Baixo, mas você não controla as tools que ele expõe. |
 | **[Tool HTTP](/engenharia-de-ia/tools/http)** | A agenda tem API própria (sistema da clínica, ERP, agenda feita pela agência) ou você quer fixar valores e enxugar a resposta. | Sim | Médio: duas a quatro tools para configurar. |
@@ -26,6 +27,20 @@ Comece por esta pergunta: **onde a agenda do cliente final mora hoje?**
 <Tip>
 Prefira que o **agente marque**. A conversa termina com o horário fechado, sem o lead sair do WhatsApp. O link é a opção de quem quer começar rápido ou de quem já tem a página de agendamento pronta.
 </Tip>
+
+## Com a agenda da Zatten
+
+É o caminho mais curto. O agente e a equipe marcam no mesmo lugar, e os lembretes se refazem sozinhos quando o horário muda.
+
+1. **Crie a agenda** em **Agenda → Configurar agendas**: dias, horários, duração e vagas. Uma agenda por tipo de compromisso.
+2. **Crie o template do lembrete** (Utilitário) com as variáveis da agenda, como `{{agendamento_visita_data}}` e `{{agendamento_visita_hora}}`, e espere a aprovação.
+3. **Ligue os lembretes** na aba **Lembretes** da agenda.
+4. **Adicione o pacote Agendamento completo** no editor do agente e preencha na skill o endereço, o preparo e o que perguntar antes.
+5. **Teste e publique.** O chat de teste marca de verdade: apague o evento de teste na agenda.
+
+Os passos 1 a 4 também se fazem [pelo MCP](/produto/agenda#pelo-mcp). Neste caminho, você **não precisa** das propriedades `data_agendamento` e `id_agendamento`, nem das ações Agendar mensagem e Cancelar agendamento para o lembrete.
+
+O resto desta página vale para quem usa **outra agenda**. As colunas, o no-show e as métricas valem para os dois.
 
 ## As peças do projeto
 

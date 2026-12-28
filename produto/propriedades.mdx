@@ -76,6 +76,13 @@ campanhas e filtros por valor ficam confiáveis. Na lista, cada valor precisa se
 - **Filtro em Contatos:** texto livre busca por "contém"; lista escolhe um dos valores.
   Várias condições valem juntas (todas precisam bater).
 
+### Propriedades criadas pela agenda
+
+Cada [agenda](/produto/agenda) cria duas propriedades de vínculo **Contato**,
+`agendamento_<agenda>_data` e `agendamento_<agenda>_hora`, com o próximo horário da
+pessoa. Elas aparecem com um cadeado: só a agenda preenche, e não dá para editar nem
+excluir. Use-as em templates, filtros e fluxos.
+
 ### O que muda depois que está em uso
 
 | Mudança | No painel | Pelo template (MCP) |

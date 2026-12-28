@@ -1,11 +1,11 @@
 ---
 title: "Ações da Zatten (tools nativas)"
-description: "Deixe o agente agir no CRM: mover no funil, marcar tags, alterar o nome do lead, agendar mensagens, transferir para humano, desligar a IA e consultar o horário atual."
-keywords: ["ações da Zatten", "tools nativas", "mover no funil", "tags", "transferir para humano", "agendar mensagem", "departamento", "propriedade", "nome do lead", "horário atual", "fuso horário"]
+description: "Deixe o agente agir no CRM: mover no funil, marcar tags, alterar o nome do lead, agendar mensagens, marcar na agenda, transferir para humano, desligar a IA e consultar o horário atual."
+keywords: ["ações da Zatten", "tools nativas", "mover no funil", "tags", "transferir para humano", "agendar mensagem", "agenda", "marcar horário", "departamento", "propriedade", "nome do lead", "horário atual", "fuso horário"]
 ---
 
 <Visibility for="agents">
-**Quando ler esta página:** quando quiser saber o que cada ação da Zatten faz no CRM (mover no funil, tags, departamento, propriedade, alterar nome do lead, agendar e cancelar mensagem, transferir para humano, desligar a IA, horário atual, lista de tarefas), o que o modelo vê, quando usar, como instruir no prompt e como acrescentar a regra do negócio.
+**Quando ler esta página:** quando quiser saber o que cada ação da Zatten faz no CRM (mover no funil, tags, departamento, propriedade, alterar nome do lead, agendar e cancelar mensagem, consultar e marcar na agenda, transferir para humano, desligar a IA, horário atual, lista de tarefas), o que o modelo vê, quando usar, como instruir no prompt e como acrescentar a regra do negócio.
 </Visibility>
 
 As **ações da Zatten** são as tools prontas que mexem no CRM do próprio projeto:
@@ -328,6 +328,43 @@ template "lembrete_consulta".
 
 ---
 
+## Agenda
+
+Cinco ações para o agente usar a [agenda](/produto/agenda) do CRM. Nenhuma tem alvo: o
+agente escolhe a agenda durante a conversa, pela descrição de cada uma.
+
+| Ação | Nome que o modelo vê | O que faz | Parâmetros |
+|---|---|---|---|
+| **Consultar agenda** | `agenda_list` | Sem agenda escolhida, lista as disponíveis. Com ela, os horários vagos. Sempre traz os agendamentos futuros do lead. | `agenda_type_id`, `date_from`, `date_to` (opcionais) |
+| **Ver agendamentos do lead** | `agenda_events` | O que o lead já tem marcado daqui para a frente, pelo agente ou pela equipe. | Nenhum |
+| **Agendar evento** | `agenda_create` | Marca um horário vago para o lead. | `agenda_type_id`, `date`, `time`; `notes` opcional |
+| **Remarcar evento** | `agenda_update` | Muda o dia, a hora, a agenda ou a observação. | `event_id`; o resto é opcional |
+| **Apagar evento** | `agenda_delete` | Cancela e libera o horário. | `event_id` |
+
+**Comece pelo pacote Agendamento completo.** Em **Adicionar**, ele põe as cinco ações e
+a skill `agendamento`, com o roteiro de marcar, remarcar e cancelar. Depois, preencha na
+skill o endereço, o que levar e o que perguntar antes de marcar.
+
+**O que a Zatten garante, mesmo que o modelo erre:**
+
+- só entra horário vago, dentro do funcionamento e da antecedência mínima;
+- um agendamento futuro por lead em cada agenda. Se já houver um, a ação recusa e
+  devolve o existente, para o agente oferecer remarcar;
+- o agente só mexe nos eventos do próprio lead, e nunca vê os de outra pessoa;
+- os lembretes da agenda são agendados, refeitos e cancelados sozinhos.
+
+**Buscar datas.** Sem datas, a consulta olha 7 dias a partir de hoje; com datas, até 31
+dias por vez. Sem vaga no período, `next_available` traz o próximo dia com horário.
+
+**Armadilhas.**
+
+- Só diga ao cliente que está marcado se a resposta trouxer `ok: true`.
+- Para trocar o horário, use **Remarcar evento**. Apagar e marcar de novo pode perder a vaga.
+- Não use **Agendar mensagem** para o lembrete de um evento da agenda: os
+  [lembretes](/produto/agenda#lembretes) já fazem isso, e o lead receberia dois.
+
+---
+
 ## Transferir para humano
 
 **O que faz no CRM.** Faz o [transbordo](/inicio/glossario):
@@ -474,8 +511,8 @@ Campos de `_zatten`:
 
 | Campo | Conteúdo |
 |---|---|
-| `template` | A ação: `kanban.move`, `tag.add`, `tag.add_only`, `tag.remove`, `department.select`, `properties.update`, `lead.rename`, `schedule.add`, `schedule.remove`, `transbordo.notify`, `attendant.shutdown`, `time.now`. Lista de tarefas é `agent.todo_list` (em `type: "builtin"`). |
-| `target_name` | Nome da coluna, tag, departamento ou propriedade. Em agendamento, o nome do template. Em `time.now`, o fuso IANA (`America/Sao_Paulo`). `lead.rename` não tem alvo. |
+| `template` | A ação: `kanban.move`, `tag.add`, `tag.add_only`, `tag.remove`, `department.select`, `properties.update`, `lead.rename`, `schedule.add`, `schedule.remove`, `agenda.list`, `agenda.events`, `agenda.create`, `agenda.update`, `agenda.delete`, `transbordo.notify`, `attendant.shutdown`, `time.now`. Lista de tarefas é `agent.todo_list` (em `type: "builtin"`). |
+| `target_name` | Nome da coluna, tag, departamento ou propriedade. Em agendamento, o nome do template. Em `time.now`, o fuso IANA (`America/Sao_Paulo`). `lead.rename` e as `agenda.*` não têm alvo. |
 | `target_slug` | Slug da propriedade (só em `properties.update`). |
 | `target_id` | Id do alvo no projeto. Pode faltar no template; é refeito pelo nome. |
 | `note` | O texto de **Quando usar no seu atendimento**. |
@@ -513,7 +550,15 @@ As ações sem alvo do projeto podem ir só com o `_zatten`: a Zatten monta o re
 ```json
 { "_zatten": { "template": "lead.rename" } }
 { "_zatten": { "template": "time.now", "target_name": "America/Manaus" } }
+{ "_zatten": { "template": "agenda.list" } }
+{ "_zatten": { "template": "agenda.events" } }
+{ "_zatten": { "template": "agenda.create" } }
+{ "_zatten": { "template": "agenda.update" } }
+{ "_zatten": { "template": "agenda.delete" } }
 ```
+
+O pacote **Agendamento completo** é um atalho do painel. Pelo MCP, mande as cinco
+ações da agenda e uma tool `skill` com o roteiro.
 
 O fuso de `time.now` vale em qualquer projeto: não é procurado no projeto de
 destino e a ação nunca é descartada por falta de alvo. Fuso que não existe faz a

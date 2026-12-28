@@ -8,7 +8,7 @@ keywords: ["versão da skill", "zatten-ops", "Zatten-OS", "atualizar", "changelo
 **Quando ler esta página:** no começo de cada sessão, para comparar a versão atual do Zatten-OS com a instalada (o `metadata.version` de qualquer uma das skills), avisar a agência se a instalada estiver velha e explicar como atualizar.
 </Visibility>
 
-**Versão atual do Zatten-OS: 4.8.0**
+**Versão atual do Zatten-OS: 4.9.0**
 
 As quatro skills (`zatten-ops`, `zatten-comercial`, `zatten-agencia` e `zatten-grill`)
 saem juntas e têm sempre a mesma versão.
@@ -36,6 +36,19 @@ No Claude Code, ligue a atualização automática do marketplace `zatten-os` em
 </Tip>
 
 ## O que mudou
+
+### 4.9.0
+
+- [Agenda](/produto/agenda) do CRM pelo MCP: o bloco `agenda_types` cria e configura
+  agendas (horário de funcionamento, duração, vagas, antecedência e lembretes por
+  template), e a ferramenta nova `update_agenda` bloqueia ou libera dias e renomeia
+  ([ferramentas](/trabalhar-com-ia/mcp-ferramentas#update_agenda),
+  [referência do template](/trabalhar-com-ia/referencia-do-template#agenda_types)).
+- Cinco ações nativas novas para o agente consultar, marcar, remarcar e cancelar:
+  `agenda.list`, `agenda.events`, `agenda.create`, `agenda.update` e `agenda.delete`
+  ([Ações da Zatten](/engenharia-de-ia/tools/acoes-da-zatten#agenda)).
+- Regra: confirmar antes de mudar lembretes ou bloquear dias. Os eventos se marcam e
+  se apagam só no painel ou pelo agente, na conversa.
 
 ### 4.8.0
 

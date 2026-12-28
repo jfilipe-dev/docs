@@ -89,10 +89,11 @@ agente pergunta de novo o convênio que o paciente já informou.
 | `@schedule_remove_lembrete_consulta` | O paciente remarcou ou cancelou. |
 | `@transbordo_notify` | Urgência, pedido de falar com uma pessoa, exceção de convênio, reclamação. |
 
-**Agenda**, se a clínica tiver uma com API ou integração:
+**Agenda:**
 
 | Opção | Tools | Página |
 |---|---|---|
+| [Agenda da Zatten](/produto/agenda), se a clínica não usa outra | Pacote **Agendamento completo**. Os lembretes são da própria agenda: dispense as ações de agendar e cancelar o template `lembrete_consulta` | [Ações da Zatten](/engenharia-de-ia/tools/acoes-da-zatten#agenda) |
 | Google Agenda da clínica | `GOOGLECALENDAR_FIND_FREE_SLOTS` e `GOOGLECALENDAR_CREATE_EVENT` (confira o slug exato no app) | [Integrações](/engenharia-de-ia/tools/integracoes) |
 | Sistema da clínica com API | `consultar_horarios` e `criar_agendamento` | [Tool HTTP](/engenharia-de-ia/tools/http), [Montar sua API](/engenharia-de-ia/tools/montar-sua-api) |
 | Outras agendas | — | [Agendamento](/playbooks/agendamento) |

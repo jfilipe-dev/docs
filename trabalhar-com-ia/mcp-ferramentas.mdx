@@ -1,14 +1,14 @@
 ---
 title: "O MCP da Zatten: ferramentas"
-description: "As ferramentas do MCP da Zatten (projetos, template, templates da Meta, criar projeto, organizações, testar o agente, contatos, métricas, membros e acessos, white label e feedback): o que pedem, o que devolvem e os erros possíveis."
-keywords: ["MCP", "ferramentas", "list_projects", "get_template", "update_template", "sync_meta_templates", "create_project", "test_agent", "find_contacts", "get_metrics", "create_organization", "rename_organization", "move_project", "list_members", "create_member", "update_member_access", "get_white_label", "send_feedback", "whoami", "erros"]
+description: "As ferramentas do MCP da Zatten (projetos, template, templates da Meta, criar projeto, organizações, agenda, testar o agente, contatos, métricas, membros e acessos, white label e feedback): o que pedem, o que devolvem e os erros possíveis."
+keywords: ["MCP", "ferramentas", "list_projects", "get_template", "update_template", "sync_meta_templates", "create_project", "test_agent", "find_contacts", "get_metrics", "create_organization", "rename_organization", "move_project", "update_agenda", "list_members", "create_member", "update_member_access", "get_white_label", "send_feedback", "whoami", "erros"]
 ---
 
 <Visibility for="agents">
-**Quando ler esta página:** quando precisar saber o que faz cada ferramenta do MCP da Zatten (list_projects, get_template, update_template, sync_meta_templates, create_project, create_organization, rename_organization, move_project, test_agent, find_contacts, get_metrics, list_members, create_member, update_member_access, get_white_label, whoami e send_feedback), o que cada uma pede e devolve, e os erros que cada uma pode dar.
+**Quando ler esta página:** quando precisar saber o que faz cada ferramenta do MCP da Zatten (list_projects, get_template, update_template, sync_meta_templates, create_project, create_organization, rename_organization, move_project, update_agenda, test_agent, find_contacts, get_metrics, list_members, create_member, update_member_access, get_white_label, whoami e send_feedback), o que cada uma pede e devolve, e os erros que cada uma pode dar.
 </Visibility>
 
-O MCP da Zatten tem dezessete ferramentas. Todas agem em nome da conta da agência,
+O MCP da Zatten tem dezoito ferramentas. Todas agem em nome da conta da agência,
 dentro do alcance da conexão criada no painel.
 
 | Ferramenta | Faz | Escreve? |
@@ -21,6 +21,7 @@ dentro do alcance da conexão criada no painel.
 | `create_project` | Cria um projeto: em branco, com blocos ou como cópia de outro | Sim |
 | `create_organization` | Cria uma organização (pasta do painel) | Sim |
 | `rename_organization` | Renomeia uma organização | Sim |
+| `update_agenda` | Bloqueia ou libera dias em uma ou mais agendas, ou renomeia uma agenda | Sim |
 | `move_project` | Move um projeto para outra organização, com o acesso dos membros junto | Sim |
 | `test_agent` | Manda uma mensagem ao agente de IA e devolve a resposta e as tools chamadas | Sim (as tools do agente executam) |
 | `find_contacts` | Procura contatos por nome, número, coluna, tag ou data | Não |
@@ -608,6 +609,46 @@ membro não puder ser atualizado, a nota diz; o projeto continua movido.
 Depois de mover, a pasta do cliente muda junto: `clientes/<organização>/<cliente>/`
 ([Organizar sua agência](/trabalhar-com-ia/organizar-a-agencia)).
 </Visibility>
+
+## update_agenda
+
+Fecha ou abre dias na [agenda](/produto/agenda) do CRM, ou renomeia uma agenda.
+Cada chamada faz uma das duas coisas.
+
+| Parâmetro | Obrigatório | O que é |
+|---|---|---|
+| `project_id`, `project_name` | Sim | O par do projeto |
+| `agendas` | Sim | Os nomes das agendas, como em `agenda_types` do `get_template` |
+| `block` | Não | Períodos a bloquear: `[{ "from": "AAAA-MM-DD", "to": "AAAA-MM-DD" }]`. As duas pontas contam; sem `to`, é um dia só |
+| `unblock` | Não | Períodos a liberar, no mesmo formato. Aplicado depois do `block` |
+| `new_name` | Não | O nome novo. Só com uma agenda, sem `block` nem `unblock` |
+
+É preciso mandar `block`, `unblock` ou `new_name`. Cada período vai até dois anos.
+Não pede `revision` e não exige reenviar as datas já bloqueadas.
+
+```json
+{
+  "project_id": "…",
+  "project_name": "Clínica Sol",
+  "agendas": ["Visita", "Exame"],
+  "block": [{ "from": "2027-01-10", "to": "2027-02-28" }],
+  "unblock": [{ "from": "2027-02-15" }]
+}
+```
+
+Devolve os períodos bloqueados de cada agenda (`blocked_periods`) e as `notes`.
+
+- **Vale na hora:** o agente para de oferecer os dias bloqueados.
+- **Não apaga eventos.** Se havia alguém marcado no período, uma nota diz quantos:
+  avise a pessoa, porque remarcar e apagar evento é pelo painel.
+- **Nome de agenda que não existe:** nada é alterado, e a resposta lista as que existem.
+- **Renomear não muda** as variáveis `agendamento_<slug>_data` e
+  `agendamento_<slug>_hora`: os templates continuam funcionando.
+
+O resto da agenda é pelo `update_template`, no bloco
+[`agenda_types`](/trabalhar-com-ia/referencia-do-template#agenda_types): criar, horário
+de funcionamento, duração, vagas, antecedência, lembretes e ativar ou desativar. A lista
+completa está em [Agenda, pelo MCP](/produto/agenda#pelo-mcp).
 
 ## find_contacts
 
