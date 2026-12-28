@@ -77,7 +77,7 @@ Lembrete cujo momento já passou não sai: num evento marcado para daqui a 1 hor
 
 ## O agente na agenda
 
-No editor do agente, adicione o pacote **Agendamento completo**: ele traz as cinco ações e uma skill com o roteiro de marcar, remarcar e cancelar, que você edita à vontade. As ações também entram uma a uma. Veja [Ações da Zatten](/engenharia-de-ia/tools/acoes-da-zatten#agenda).
+No editor do agente, adicione o pacote **Agendamento completo**: ele traz as seis ações e uma skill com o roteiro de marcar, remarcar, cancelar e dizer se está aberto, que você edita à vontade. As ações também entram uma a uma. Veja [Ações da Zatten](/engenharia-de-ia/tools/acoes-da-zatten#agenda).
 
 O agente só vê e altera os eventos **do lead com quem está falando**, inclusive os marcados pela equipe. Um horário ocupado por outra pessoa apenas não aparece.
 
@@ -166,6 +166,9 @@ Ele está fechado no horário de funcionamento, bloqueado, já passou ou não te
 </Accordion>
 <Accordion title="O agente encontra a data mais próxima sozinho?">
 Sim. Sem uma data na conversa, ele busca a partir de hoje. Se o período não tiver vaga, recebe o próximo dia com horário, mesmo meses à frente.
+</Accordion>
+<Accordion title="O agente sabe dizer se a loja está aberta agora?">
+Sim, com a ação **Horário de funcionamento**. Ele compara a hora atual com o funcionamento e os dias bloqueados de cada agenda, e diz quando abre se estiver fechada. Agenda lotada continua aberta. A resposta é por agenda: se a loja abre em horários que nenhuma agenda cobre, escreva isso no prompt.
 </Accordion>
 <Accordion title="A agenda sincroniza com o Google Agenda?">
 Não. São agendas separadas. Se o cliente final usa o Google Agenda, siga o [playbook de agendamento](/playbooks/agendamento).
