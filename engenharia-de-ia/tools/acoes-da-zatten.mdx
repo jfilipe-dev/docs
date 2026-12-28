@@ -330,18 +330,19 @@ template "lembrete_consulta".
 
 ## Agenda
 
-Cinco ações para o agente usar a [agenda](/produto/agenda) do CRM. Nenhuma tem alvo: o
+Seis ações para o agente usar a [agenda](/produto/agenda) do CRM. Nenhuma tem alvo: o
 agente escolhe a agenda durante a conversa, pela descrição de cada uma.
 
 | Ação | Nome que o modelo vê | O que faz | Parâmetros |
 |---|---|---|---|
 | **Consultar agenda** | `agenda_list` | Sem agenda escolhida, lista as disponíveis. Com ela, os horários vagos. Sempre traz os agendamentos futuros do lead. | `agenda_type_id`, `date_from`, `date_to` (opcionais) |
 | **Ver agendamentos do lead** | `agenda_events` | O que o lead já tem marcado daqui para a frente, pelo agente ou pela equipe. | Nenhum |
+| **Horário de funcionamento** | `agenda_hours` | Diz se cada agenda está aberta ou fechada agora, quando abre e o horário da semana. | Nenhum |
 | **Agendar evento** | `agenda_create` | Marca um horário vago para o lead. | `agenda_type_id`, `date`, `time`; `notes` opcional |
 | **Remarcar evento** | `agenda_update` | Muda o dia, a hora, a agenda ou a observação. | `event_id`; o resto é opcional |
 | **Apagar evento** | `agenda_delete` | Cancela e libera o horário. | `event_id` |
 
-**Comece pelo pacote Agendamento completo.** Em **Adicionar**, ele põe as cinco ações e
+**Comece pelo pacote Agendamento completo.** Em **Adicionar**, ele põe as seis ações e
 a skill `agendamento`, com o roteiro de marcar, remarcar e cancelar. Depois, preencha na
 skill o endereço, o que levar e o que perguntar antes de marcar.
 
@@ -353,12 +354,42 @@ skill o endereço, o que levar e o que perguntar antes de marcar.
 - o agente só mexe nos eventos do próprio lead, e nunca vê os de outra pessoa;
 - os lembretes da agenda são agendados, refeitos e cancelados sozinhos.
 
+**Aberto ou fechado.** **Horário de funcionamento** compara a hora atual, no fuso da
+agenda, com o funcionamento e os dias bloqueados. Agenda **lotada** continua aberta; dia
+**bloqueado** conta como fechado. Agenda desativada não aparece.
+
+```json
+{
+  "ok": true,
+  "now": "segunda-feira, 28/12/2026, 15:00",
+  "agendas": [
+    {
+      "name": "Visita",
+      "status": "aberto",
+      "business_hours": "segunda a sexta: 09:00 às 18:00; sábado: 09:00 às 12:00"
+    },
+    {
+      "name": "Exame",
+      "status": "fechado",
+      "opens_at": "terça-feira, 29/12/2026, 08:00",
+      "business_hours": "segunda a sexta: 08:00 às 12:00"
+    }
+  ]
+}
+```
+
+`opens_at` só vem quando está fechado: é a próxima abertura, pulando bloqueios e dias sem
+atendimento.
+
 **Buscar datas.** Sem datas, a consulta olha 7 dias a partir de hoje; com datas, até 31
 dias por vez. Sem vaga no período, `next_available` traz o próximo dia com horário.
 
 **Armadilhas.**
 
 - Só diga ao cliente que está marcado se a resposta trouxer `ok: true`.
+- "Aberto" não garante vaga. Para marcar, o agente precisa consultar os horários vagos.
+- Agente que já tinha o pacote não ganha **Horário de funcionamento** sozinho: adicione a
+  ação, cite-a na skill e publique.
 - Para trocar o horário, use **Remarcar evento**. Apagar e marcar de novo pode perder a vaga.
 - Não use **Agendar mensagem** para o lembrete de um evento da agenda: os
   [lembretes](/produto/agenda#lembretes) já fazem isso, e o lead receberia dois.
@@ -511,7 +542,7 @@ Campos de `_zatten`:
 
 | Campo | Conteúdo |
 |---|---|
-| `template` | A ação: `kanban.move`, `tag.add`, `tag.add_only`, `tag.remove`, `department.select`, `properties.update`, `lead.rename`, `schedule.add`, `schedule.remove`, `agenda.list`, `agenda.events`, `agenda.create`, `agenda.update`, `agenda.delete`, `transbordo.notify`, `attendant.shutdown`, `time.now`. Lista de tarefas é `agent.todo_list` (em `type: "builtin"`). |
+| `template` | A ação: `kanban.move`, `tag.add`, `tag.add_only`, `tag.remove`, `department.select`, `properties.update`, `lead.rename`, `schedule.add`, `schedule.remove`, `agenda.list`, `agenda.events`, `agenda.hours`, `agenda.create`, `agenda.update`, `agenda.delete`, `transbordo.notify`, `attendant.shutdown`, `time.now`. Lista de tarefas é `agent.todo_list` (em `type: "builtin"`). |
 | `target_name` | Nome da coluna, tag, departamento ou propriedade. Em agendamento, o nome do template. Em `time.now`, o fuso IANA (`America/Sao_Paulo`). `lead.rename` e as `agenda.*` não têm alvo. |
 | `target_slug` | Slug da propriedade (só em `properties.update`). |
 | `target_id` | Id do alvo no projeto. Pode faltar no template; é refeito pelo nome. |
@@ -552,12 +583,13 @@ As ações sem alvo do projeto podem ir só com o `_zatten`: a Zatten monta o re
 { "_zatten": { "template": "time.now", "target_name": "America/Manaus" } }
 { "_zatten": { "template": "agenda.list" } }
 { "_zatten": { "template": "agenda.events" } }
+{ "_zatten": { "template": "agenda.hours" } }
 { "_zatten": { "template": "agenda.create" } }
 { "_zatten": { "template": "agenda.update" } }
 { "_zatten": { "template": "agenda.delete" } }
 ```
 
-O pacote **Agendamento completo** é um atalho do painel. Pelo MCP, mande as cinco
+O pacote **Agendamento completo** é um atalho do painel. Pelo MCP, mande as seis
 ações da agenda e uma tool `skill` com o roteiro.
 
 O fuso de `time.now` vale em qualquer projeto: não é procurado no projeto de
