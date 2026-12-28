@@ -1,6 +1,6 @@
 ---
 title: "Referência do template (JSON)"
-description: "Cada bloco do template JSON do projeto (tags, colunas, propriedades, automações, flows, agente e outros), como cada item é identificado e o que a escrita faz."
+description: "Cada bloco do template JSON do projeto (tags, colunas, propriedades, agendas, automações, flows, agente e outros), como cada item é identificado e o que a escrita faz."
 keywords: ["template", "JSON", "tags", "columns", "properties", "flows", "llm_attendant", "langchain"]
 ---
 
@@ -40,6 +40,7 @@ ligar e desligar, referências por nome) estão em
 | `inactivity_handovers` | Transbordos por inatividade | nome | [Transbordo por inatividade](/produto/automacoes/transbordo-por-inatividade) |
 | `custom_actions` | Ações personalizadas (botões no lead) | nome | [Ações personalizadas](/produto/automacoes/acoes-personalizadas) |
 | `quick_messages` | Mensagens rápidas | nome | [Mensagens rápidas](/produto/mensagens-rapidas) |
+| `agenda_types` | Agendas do CRM: horários, vagas, bloqueios e lembretes. Os eventos não viajam | nome | [Agenda](/produto/agenda) |
 | `flows` | Fluxos do Trigger Flow | nome | [Trigger Flow](/produto/trigger-flow/conceitos) |
 | `langchain` | O config do agente no LangChain Agent | um por projeto | [Referência do config](/engenharia-de-ia/referencia-do-config) |
 
@@ -533,6 +534,53 @@ fora, com nota.
 | `is_active` | boolean | |
 | `order` | número | |
 | `department_names` | lista de string | Nomes de `attendant_teams`. `[]` = todos; ausente = mantém |
+</Visibility>
+
+### agenda_types
+
+As [agendas](/produto/agenda) do CRM. Só as regras: os eventos marcados são
+compromissos de pessoas e nunca entram no template.
+
+**Na escrita:**
+
+- A chave é o `name`. Um nome novo cria **outra** agenda; para renomear, use
+  [`update_agenda`](/trabalhar-com-ia/mcp-ferramentas#update_agenda).
+- Agenda nova nasce **ativa**. Sem `days`, fica fechada em todos os dias.
+- `days`, `blocked_dates` e `reminders` valem por inteiro: mande a lista completa.
+  Campo ausente não mexe.
+- Mudar horário, duração ou bloqueio não apaga os eventos já marcados.
+- Mudar `reminders` ou `timezone` refaz os envios dos eventos futuros, até 40 por
+  escrita. Se sobrar algum, uma nota pede para abrir a agenda no painel e salvar.
+- Lembrete com template que não existe no projeto entra, com nota, e não envia nada.
+- Cada agenda cria as propriedades `agendamento_<slug>_data` e
+  `agendamento_<slug>_hora`. Elas não vêm em `properties`, e mandá-las lá é ignorado,
+  com nota.
+
+<Visibility for="agents">
+| Campo | Tipo | Notas |
+|---|---|---|
+| `name` | string, até 80 | Obrigatório. Chave de identidade |
+| `slug` | string | Só na criação (`a-z`, `0-9`, `_`); depois não muda. Ausente: sai do nome |
+| `description` | string ou null, até 500 | Quando o agente deve usar esta agenda |
+| `color` | string | `#RRGGBB` |
+| `timezone` | string | IANA. Padrão `America/Sao_Paulo` |
+| `days` | objeto | `{ "monday": [{ "start": "09:00", "end": "12:00" }] }`. Dia ausente = fechado. As janelas de um dia não podem se cruzar |
+| `slot_minutes` | número | 10, 15, 20, 30, 40, 45, 60, 90 ou 120. Padrão 30 |
+| `capacity` | número, 1 a 100 | Eventos no mesmo horário. Padrão 1 |
+| `min_notice_slots` | número, 0 a 100 | Antecedência mínima em **horários**, não em minutos. Padrão 1 |
+| `blocked_dates` | lista de `AAAA-MM-DD`, até 1.000 | Prefira `update_agenda` |
+| `is_active` | boolean | `false` desativa sem apagar |
+| `reminders` | lista, até 5 | Ver abaixo |
+
+Cada item de `reminders`:
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| `template_name` | string | Nome do template no projeto |
+| `language_code` | string | Padrão `pt_BR` |
+| `amount` | número | Quanto antes: até 1440 minutos, 720 horas ou 60 dias. `0` só em `days` (no próprio dia) |
+| `unit` | `minutes`, `hours` ou `days` | |
+| `time` | `HH:mm` | Obrigatório em `days`, no fuso da agenda; ignorado nas outras unidades |
 </Visibility>
 
 ### flows
